@@ -2,12 +2,14 @@ package net.chesskingdom.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
@@ -38,13 +40,21 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
     private val ui = Handler(Looper.getMainLooper())
+    private val prefs by lazy { getSharedPreferences("chess_kingdom", MODE_PRIVATE) }
+
     private var tts: TextToSpeech? = null
     private var ready = false
+    private var ruOk = false
+    private var engineName = ""
+    private var engineList: List<TextToSpeech.EngineInfo> = emptyList()
+    private var tried = LinkedHashSet<String>()
+    private var lastErr = "init"
     private var lastVoice = ""
+    private val ru = Locale("ru", "RU")
+
     private var backAt = 0L
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pending: ByteArray? = null
-    private val prefs by lazy { getSharedPreferences("chess_kingdom", MODE_PRIVATE) }
 
     private val openDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == Activity.RESULT_OK) r.data?.data?.let { u ->
@@ -116,7 +126,9 @@ class MainActivity : AppCompatActivity() {
         web.addJavascriptInterface(Bridge(), "Android")
         setContentView(web)
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
-        initTts()
+
+        startTts(prefs.getString("tts_engine", null))
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 web.evaluateJavascript("(window.__ckBack && window.__ckBack()) === true") { h ->
@@ -136,31 +148,71 @@ class MainActivity : AppCompatActivity() {
     private fun js(c: String) = ui.post { if (!isFinishing) web.evaluateJavascript(c, null) }
     private fun toast(m: String) = ui.post { Toast.makeText(this, m, Toast.LENGTH_SHORT).show() }
 
-    private fun initTts() {
-        val google = runCatching { packageManager.getPackageInfo("com.google.android.tts", 0); true }.getOrDefault(false)
-        tts = if (google) TextToSpeech(this, { s -> onTts(s, true) }, "com.google.android.tts")
-        else TextToSpeech(this) { s -> onTts(s, false) }
+    private fun startTts(preferred: String?) {
+        ready = false; ruOk = false; lastVoice = ""
+        runCatching { tts?.stop(); tts?.shutdown() }
+        tts = null
+        val listener = TextToSpeech.OnInitListener { status -> onTtsInit(status, preferred) }
+        tts = runCatching {
+            if (preferred != null) TextToSpeech(this, listener, preferred)
+            else TextToSpeech(this, listener)
+        }.getOrElse {
+            lastErr = "no_engine"
+            js("window.__ckTtsStatus && window.__ckTtsStatus()")
+            null
+        }
     }
 
-    private fun onTts(status: Int, triedGoogle: Boolean) {
-        if (status != TextToSpeech.SUCCESS) {
-            if (triedGoogle) { tts?.shutdown(); tts = TextToSpeech(this) { s -> onTts(s, false) } }
+    private fun onTtsInit(status: Int, requested: String?) {
+        val t = tts ?: return
+        engineList = runCatching { t.engines ?: emptyList() }.getOrDefault(emptyList())
+        engineName = requested ?: runCatching { t.defaultEngine ?: "" }.getOrDefault("")
+        if (engineName.isNotEmpty()) tried.add(engineName)
+
+        if (status == TextToSpeech.SUCCESS) {
+            val avail = runCatching { t.isLanguageAvailable(ru) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+            ruOk = avail >= TextToSpeech.LANG_AVAILABLE
+            if (ruOk) {
+                runCatching { t.language = ru }
+                ready = true; lastErr = "ok"
+                attachProgress(t)
+                prefs.edit().putString("tts_engine", engineName).apply()
+                js("window.__ckTtsStatus && window.__ckTtsStatus()")
+                return
+            }
+            lastErr = if (avail == TextToSpeech.LANG_MISSING_DATA) "ru_missing_data" else "ru_not_supported"
+            if (!tryNextEngine()) {
+                ready = true
+                attachProgress(t)
+                js("window.__ckTtsStatus && window.__ckTtsStatus()")
+            }
             return
         }
-        ready = true
-        if ((tts?.isLanguageAvailable(Locale("ru", "RU")) ?: -1) >= TextToSpeech.LANG_AVAILABLE)
-            runCatching { tts?.language = Locale("ru", "RU") }
-        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) {}
-            override fun onDone(id: String?) = done(id)
-            @Deprecated("legacy") override fun onError(id: String?) = done(id)
-            override fun onError(id: String?, c: Int) = done(id)
-            private fun done(id: String?) {
-                val n = id?.removePrefix("ck-")?.toIntOrNull() ?: return
-                js("window.__ckTtsDone && window.__ckTtsDone($n)")
-            }
-        })
-        js("window.__ckTtsReady && window.__ckTtsReady()")
+        lastErr = "engine_init_error"
+        if (!tryNextEngine()) js("window.__ckTtsStatus && window.__ckTtsStatus()")
+    }
+
+    private fun tryNextEngine(): Boolean {
+        val saved = prefs.getString("tts_engine", null)
+        val order = engineList.map { it.name }.sortedBy { if (it == saved) 0 else 1 }
+        val next = order.firstOrNull { it !in tried }
+        return if (next != null) { ui.post { startTts(next) }; true } else false
+    }
+
+    private fun attachProgress(t: TextToSpeech) {
+        runCatching {
+            t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) = finish(id, true, "done")
+                @Deprecated("legacy") override fun onError(id: String?) = finish(id, false, "error")
+                override fun onError(id: String?, code: Int) = finish(id, false, "code_$code")
+                private fun finish(id: String?, ok: Boolean, why: String) {
+                    val n = id?.removePrefix("ck-")?.toIntOrNull() ?: return
+                    js(if (ok) "window.__ckTtsDone && window.__ckTtsDone($n)"
+                       else "window.__ckTtsFail && window.__ckTtsFail($n,'$why')")
+                }
+            })
+        }
     }
 
     override fun onPause() { super.onPause(); js("window.__ckPause && window.__ckPause()"); runCatching { tts?.stop() }; web.onPause() }
@@ -168,8 +220,24 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() { runCatching { tts?.stop(); tts?.shutdown() }; web.removeJavascriptInterface("Android"); web.destroy(); super.onDestroy() }
 
     inner class Bridge {
-        @JavascriptInterface fun ttsRu(): Boolean =
-            ready && (tts?.isLanguageAvailable(Locale("ru", "RU")) ?: -1) >= TextToSpeech.LANG_AVAILABLE
+
+        @JavascriptInterface fun ttsStatus(): String {
+            val eng = JSONArray()
+            engineList.forEach { eng.put(JSONObject().apply { put("name", it.name); put("label", it.label ?: it.name) }) }
+            val vc = runCatching { tts?.voices?.size ?: 0 }.getOrDefault(0)
+            return JSONObject().apply {
+                put("ready", ready); put("ru", ruOk); put("engine", engineName)
+                put("engines", eng); put("voices", vc); put("err", lastErr)
+                put("sdk", android.os.Build.VERSION.SDK_INT)
+                put("manufacturer", android.os.Build.MANUFACTURER)
+            }.toString()
+        }
+
+        @JavascriptInterface fun ttsRu(): Boolean = ready && ruOk
+
+        @JavascriptInterface fun setEngine(pkg: String) {
+            ui.post { tried.clear(); tried.add(pkg); startTts(pkg) }
+        }
 
         @JavascriptInterface fun voices(): String {
             if (!ready) return "[]"
@@ -185,21 +253,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface fun speak(id: Int, text: String, rate: Float, pitch: Float, vol: Float, voiceName: String) {
-            if (!ready) { js("window.__ckTtsDone && window.__ckTtsDone($id)"); return }
+            val t = tts
+            if (!ready || t == null) { js("window.__ckTtsFail && window.__ckTtsFail($id,'not_ready')"); return }
             ui.post {
-                runCatching {
-                    if (voiceName.isNotEmpty() && voiceName != lastVoice) {
-                        tts?.voices?.firstOrNull { it.name == voiceName }?.let { tts?.voice = it; lastVoice = voiceName }
+                val res = runCatching {
+                    if (!ruOk) {
+                        val a = t.isLanguageAvailable(ru)
+                        if (a < TextToSpeech.LANG_AVAILABLE) {
+                            js("window.__ckTtsFail && window.__ckTtsFail($id,'no_russian')"); return@post
+                        }
+                        t.language = ru; ruOk = true
                     }
-                    tts?.setSpeechRate(rate.coerceIn(0.4f, 2f))
-                    tts?.setPitch(pitch.coerceIn(0.4f, 2f))
+                    if (voiceName.isNotEmpty() && voiceName != lastVoice) {
+                        runCatching { t.voices?.firstOrNull { it.name == voiceName } }?.getOrNull()
+                            ?.let { t.voice = it; lastVoice = voiceName }
+                    }
+                    t.setSpeechRate(rate.coerceIn(0.4f, 2f))
+                    t.setPitch(pitch.coerceIn(0.4f, 2f))
                     val b = Bundle().apply {
                         putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "ck-$id")
                         putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol.coerceIn(0f, 1f))
                     }
-                    if (tts?.speak(text, TextToSpeech.QUEUE_FLUSH, b, "ck-$id") != TextToSpeech.SUCCESS)
-                        js("window.__ckTtsDone && window.__ckTtsDone($id)")
-                }.onFailure { js("window.__ckTtsDone && window.__ckTtsDone($id)") }
+                    t.speak(text, TextToSpeech.QUEUE_FLUSH, b, "ck-$id")
+                }.getOrElse { TextToSpeech.ERROR }
+                if (res != TextToSpeech.SUCCESS) js("window.__ckTtsFail && window.__ckTtsFail($id,'speak_error')")
             }
         }
 
@@ -207,8 +284,19 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface fun installTts() {
             ui.post {
-                val ok = runCatching { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-                if (!ok) runCatching { startActivity(Intent("com.android.settings.TTS_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                val intents = listOf(
+                    Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+                    Intent("com.android.settings.TTS_SETTINGS"),
+                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+                    Intent(Settings.ACTION_SETTINGS),
+                    Intent(Intent.ACTION_VIEW, Uri.parse("appmarket://search?q=TTS")),
+                    Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=text to speech"))
+                )
+                for (i in intents) {
+                    try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return@post }
+                    catch (_: ActivityNotFoundException) {} catch (_: SecurityException) {}
+                }
+                toast("Настройки → Спец. возможности → Синтез речи")
             }
         }
 

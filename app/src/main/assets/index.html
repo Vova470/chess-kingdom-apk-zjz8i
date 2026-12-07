@@ -22,6 +22,7 @@ header{position:fixed;inset:0 0 auto;z-index:50;height:calc(58px + var(--sat));p
 .hb{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 7px;border-radius:12px;border:3px solid var(--grapeS);border-bottom-width:5px;background:var(--paper);font-size:16px;font-weight:900;color:var(--ink)}
 .hb:active{transform:translateY(2px);border-bottom-width:3px}.hb[disabled]{opacity:.4;pointer-events:none}
 .hb.home{border-color:var(--grass);background:var(--grassS)}
+.hb.warn{border-color:var(--candy);background:var(--candyS)}
 .hb i{position:absolute;top:-7px;right:-7px;font-style:normal;font-size:9px;background:var(--candy);color:#fff;border-radius:99px;padding:1px 5px;font-weight:900;border:2px solid var(--paper)}
 .hb span{font-size:11px}.hb.muted{background:var(--candyS);border-color:var(--candy)}
 body[data-screen=start] #hProg,body[data-screen=start] #hAlb,body[data-screen=start] #hHall,body[data-screen=start] #hPuz,body[data-screen=start] #hHome{display:none}
@@ -225,7 +226,7 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:700}
 .hp{background:var(--paper);border:3px solid var(--grapeS);border-radius:16px;padding:13px}
 .hp h3{font-size:15px;color:var(--grapeD);margin-bottom:7px;display:flex;align-items:center;gap:6px}
 .hp h3::after{content:'';flex:1;height:3px;border-radius:9px;background:var(--grapeS)}
-.lbr{display:grid;grid-template-columns:20px 32px 1fr auto;gap:7px;align-items:center;padding:5px 5px;border-radius:10px;border:3px solid transparent}
+.lbr{display:grid;grid-template-columns:20px 32px 1fr auto;gap:7px;align-items:center;padding:5px;border-radius:10px;border:3px solid transparent}
 .lbr:nth-child(even){background:var(--grapeS)}.lbr.you{background:var(--goldS);border-color:var(--gold)}
 .lbr svg{width:30px}.lbr .p{font-family:var(--disp);color:var(--soft);text-align:center;font-size:12px}
 .lbr b{font-size:12.5px;display:block;line-height:1.2;word-break:break-word}.lbr small{font-size:9px;font-weight:800;color:var(--soft)}
@@ -271,6 +272,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 .vstat span{background:var(--skyS);border:2px solid var(--sky);color:var(--skyD);border-radius:99px;padding:3px 9px;font-size:9.5px;font-weight:900}
 .vstat span.n{background:var(--grassS);border-color:var(--grass);color:var(--grassK)}
 .vstat span.w{background:var(--candyS);border-color:var(--candy);color:var(--candyD)}
+.diag{background:var(--paper);border:3px solid var(--sky);border-radius:14px;padding:11px;margin-bottom:10px}
+.diag.bad{border-color:var(--candy);background:var(--candyS)}
+.diag b{display:block;font-family:var(--disp);font-size:13px;color:var(--grapeD);margin-bottom:5px}
+.diag p{font-size:11.5px;font-weight:700;color:var(--soft);line-height:1.5}
+.diag .row{margin-top:9px;justify-content:flex-start}
 #toast{position:fixed;left:50%;bottom:calc(18px + var(--sab));transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--cream);font-weight:900;font-size:13px;padding:9px 16px;border-radius:99px;animation:rise .3s;max-width:92vw;text-align:center}
 #fx{position:fixed;inset:0;z-index:130;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.cl,.gl,.parade svg,.drg,.start .lg svg,.node.cur,.c.dot::after,.c.cap::after,.hero .ha,.c .mk svg,.bub.spk .ava,.btn.live,.btn.rdy{animation:none!important}}
@@ -304,14 +310,14 @@ function dt(t){return new Date(t).toLocaleDateString('ru-RU',{day:'numeric',mont
 function dtf(t){return new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
 function b64(s){var b=new TextEncoder().encode(s),r='';for(var i=0;i<b.length;i++)r+=String.fromCharCode(b[i]);return btoa(r)}
 function unb64(s){return new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)}))}
-var KEY='chessKingdom.v3';
+var KEY='chessKingdom.v4';
 var VOXDEF={live:1,expr:74,rate:100,pause:105,timbre:0,vol:100,breath:1,emo:1,map:{}};
-var DEF={name:'',friend:'Друг',sfx:1,voice:1,music:0,mix:null,slow:0,vid:'f1',unlocked:1,stars:{},stick:[],diploma:0,wins:0,games:0,draws:0,losses:0,cfg:{opp:'bot',lvl:1,color:'w',flip:1},rating:1000,best:1000,streak:0,bstreak:0,log:[],seen:[],rec:{fast:null,gain:0},puz:{},puzSolved:0,saved:null,at:null,vox:Object.assign({},VOXDEF),autoSpeed:1};
+var DEF={name:'',friend:'Друг',sfx:1,voice:1,music:0,mix:null,slow:0,vid:'f1',vmode:'auto',unlocked:1,stars:{},stick:[],diploma:0,wins:0,games:0,draws:0,losses:0,cfg:{opp:'bot',lvl:1,color:'w',flip:1},rating:1000,best:1000,streak:0,bstreak:0,log:[],seen:[],rec:{fast:null,gain:0},puz:{},puzSolved:0,saved:null,at:null,vox:Object.assign({},VOXDEF),autoSpeed:1};
 function clone(){return JSON.parse(JSON.stringify(DEF))}
 function nm(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,18)}
 var S=clone();
 (function(){var web=null,nat=null;
-try{var r=localStorage.getItem(KEY);if(r)web=JSON.parse(r)}catch(e){}
+try{var r=localStorage.getItem(KEY)||localStorage.getItem('chessKingdom.v3');if(r)web=JSON.parse(r)}catch(e){}
 if(AND){try{var n=AND.storeLoad();if(n)nat=JSON.parse(n)}catch(e){}}
 var d=(nat&&(!web||(nat.at||0)>(web.at||0)))?nat:web;
 if(d)S=Object.assign(clone(),d);
@@ -322,6 +328,7 @@ S.rec=Object.assign({fast:null,gain:0},S.rec||{});S.vox.map=(S.vox.map&&typeof S
 ['expr','rate','pause','timbre','vol'].forEach(function(k){S.vox[k]=Math.round(+S.vox[k]||VOXDEF[k])});
 S.vox.expr=cl(S.vox.expr,0,100);S.vox.rate=cl(S.vox.rate,70,130);S.vox.pause=cl(S.vox.pause,0,180);S.vox.timbre=cl(S.vox.timbre,-12,12);S.vox.vol=cl(S.vox.vol,40,100);
 ['live','breath','emo'].forEach(function(k){S.vox[k]=S.vox[k]?1:0});
+if(['auto','native','synth'].indexOf(S.vmode)<0)S.vmode='auto';
 S.rating=cl(Math.round(+S.rating||1000),100,3000);S.best=cl(Math.round(+S.best||S.rating),100,3000);
 ['wins','games','draws','losses','streak','bstreak','unlocked'].forEach(function(k){S[k]=Math.max(0,Math.round(+S[k]||0))});
 S.unlocked=cl(S.unlocked||1,1,8);['sfx','voice','music','slow','diploma'].forEach(function(k){S[k]=S[k]?1:0});
@@ -333,11 +340,13 @@ function totStars(){return Object.values(S.stars).reduce(function(a,b){return a+
 function puzStars(){return Object.values(S.puz).reduce(function(a,b){return a+b},0)}
 function lessonsDone(){return [0,1,2,3,4,5,6].filter(function(i){return S.stick.indexOf(i)>=0}).length}
 var screen='start',L=null,M=null,Q=null,V=null,justStarted=0,wipeT=null;
-var AC=null,MG=null,SG=null,MUG=null,NB=null,step=0,nt=0;
+var AC=null,MG=null,SG=null,MUG=null,VOC=null,NB=null,step=0,nt=0;
 function audio(){if(AC)return;var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
-MG=AC.createGain();MG.gain.value=.9;MG.connect(AC.destination);SG=AC.createGain();SG.gain.value=S.sfx?1:0;SG.connect(MG);
+MG=AC.createGain();MG.gain.value=.9;MG.connect(AC.destination);
+SG=AC.createGain();SG.gain.value=S.sfx?1:0;SG.connect(MG);
 MUG=AC.createGain();MUG.gain.value=S.music?.6:0;MUG.connect(MG);
-NB=AC.createBuffer(1,AC.sampleRate*.25,AC.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+VOC=AC.createGain();VOC.gain.value=.85;VOC.connect(MG);
+NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);var d=NB.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 nt=AC.currentTime+.15;setInterval(music,220)}
 function applyAudio(){if(!AC)return;SG.gain.setTargetAtTime(S.sfx?1:0,AC.currentTime,.03);MUG.gain.setTargetAtTime(S.music?.6:0,AC.currentTime,.05);if(!S.voice)hush()}
 function tn(f0,f1,d,ty,g,at){if(!AC)return;var t=AC.currentTime+(at||0),o=AC.createOscillator(),v=AC.createGain();o.type=ty||'sine';
@@ -364,34 +373,121 @@ var MEL=['E5','G5','C6','G5','A5','G5','E5',0,'D5','E5','G5','A5','G5','E5','D5'
 function music(){if(!AC)return;if(!S.music||AC.state!=='running'){nt=AC.currentTime+.2;return}
 while(nt<AC.currentTime+.55){var n=MEL[step++%MEL.length];if(n){var f=NF[n],t=nt,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;
 g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(g);g.connect(MUG);o.start(t);o.stop(t+1.05)}nt+=.42}}
+/* ===== встроенный синтез русской речи (офлайн) ===== */
+var PH={a:{v:1,f:[730,1150,2600],d:135},o:{v:1,f:[520,900,2500],d:135},u:{v:1,f:[320,760,2400],d:130},
+i:{v:1,f:[300,2250,3000],d:130},e:{v:1,f:[520,1800,2600],d:130},y:{v:1,f:[400,1400,2600],d:125},
+m:{v:1,f:[250,1100,2200],d:70,a:.45},n:{v:1,f:[250,1700,2600],d:70,a:.55},
+l:{v:1,f:[350,1100,2800],d:75,a:.7},r:{v:1,f:[350,1300,1700],d:70,a:.7,tr:1},j:{v:1,f:[300,2250,3000],d:50,a:.55},
+b:{p:1,f:900,v:1,d:60},p:{p:1,f:900,d:60},d:{p:1,f:3400,v:1,d:60},t:{p:1,f:3400,d:60},g:{p:1,f:2000,v:1,d:60},k:{p:1,f:2000,d:60},
+v:{n:1,f:4500,q:1.6,v:1,d:70},f:{n:1,f:4500,q:1.6,d:80},z:{n:1,f:6200,q:3,v:1,d:75},s:{n:1,f:6200,q:3,d:85},
+zh:{n:1,f:2500,q:2,v:1,d:80},sh:{n:1,f:2500,q:2,d:90},kh:{n:1,f:1600,q:2,d:80},
+ts:{n:1,f:6200,q:3,d:95,cl:35},ch:{n:1,f:3400,q:2.5,d:80,cl:30},sch:{n:1,f:4500,q:2.5,d:110,cl:25}};
+var MAP={'а':'a','о':'o','у':'u','ы':'y','э':'e','и':'i','б':'b','п':'p','в':'v','ф':'f','д':'d','т':'t','з':'z','с':'s','г':'g','к':'k','х':'kh','ж':'zh','ш':'sh','щ':'sch','ч':'ch','ц':'ts','м':'m','н':'n','л':'l','р':'r','й':'j'};
+var IOT={'е':['j','e'],'ё':['j','o'],'ю':['j','u'],'я':['j','a']};
+var DEVOICE={b:'p',v:'f',d:'t',z:'s',g:'k',zh:'sh'};
+function phonemes(text){
+ var t=' '+text.toLowerCase().replace(/[^а-яё\s.,!?;:—-]/g,' ')+' ',out=[];
+ for(var i=1;i<t.length-1;i++){
+  var ch=t[i],nx=t[i+1],soft=(nx==='и'||nx==='е'||nx==='ь'||nx==='ё'||nx==='ю'||nx==='я');
+  if(ch===' '||ch==='—'||ch==='-'){if(out.length&&out[out.length-1].k!=='pause')out.push({k:'pause',d:90});continue}
+  if(ch===','||ch===';'){out.push({k:'pause',d:170});continue}
+  if(ch==='.'||ch==='!'||ch==='?'){out.push({k:'pause',d:280});continue}
+  if(ch===':'){out.push({k:'pause',d:190});continue}
+  if(ch==='ь'){if(out.length&&out[out.length-1].pl)out[out.length-1].soft=1;continue}
+  if(ch==='ъ'){out.push({k:'pause',d:35});continue}
+  var keys=IOT[ch]||(MAP[ch]?[MAP[ch]]:null);if(!keys)continue;
+  var boundary=!/[а-яё]/.test(nx);
+  keys.forEach(function(kk,ii){
+   var base=PH[kk];if(!base)return;
+   if(boundary&&ii===keys.length-1&&DEVOICE[kk]){kk=DEVOICE[kk];base=PH[kk]}
+   var p={k:kk,pl:base.p,f:base.f?base.f.slice():null,d:base.d,a:base.a||1,v:base.v,n:base.n,q:base.q,tr:base.tr,cl:base.cl};
+   if(soft&&!IOT[ch]&&base.p)p.soft=1;
+   if(soft&&base.f&&!base.p&&!base.n&&kk!=='j'&&ii===0)p.f=[base.f[0],Math.min(base.f[1]+280,2400),base.f[2]];
+   out.push(p)})}
+ return out}
+var SYN={say:function(text,o,done){
+ audio();if(!AC){done&&done();return}
+ var seq=phonemes(text);if(!seq.length){done&&done();return}
+ var rate=cl(o.rate||1,.6,1.6),f0=cl(o.f0||120,70,260),vol=cl(o.vol==null?1:o.vol,0,1)*.5;
+ var t=AC.currentTime+.05,start=t,prev=[500,1500,2500],decl=0;
+ seq.forEach(function(p,idx){
+  var d=(p.d||70)/1000/rate;
+  if(p.k==='pause'){t+=d;return}
+  var amp=vol*(p.a||1);
+  if(p.pl){
+   t+=(p.cl||30)/1000/rate;
+   var b=AC.createBufferSource();b.buffer=NB;
+   var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=p.f*(p.soft?1.25:1);bp.Q.value=1.1;
+   var g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp*1.5,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+   b.connect(bp);bp.connect(g);g.connect(VOC);b.start(t);b.stop(t+.06);
+   if(p.v){var ov=AC.createOscillator();ov.type='sawtooth';ov.frequency.setValueAtTime(f0*.9,t);
+    var gv=AC.createGain();gv.gain.setValueAtTime(0,t);gv.gain.linearRampToValueAtTime(amp*.35,t+.01);gv.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
+    ov.connect(lp);lp.connect(gv);gv.connect(VOC);ov.start(t);ov.stop(t+.06)}
+   t+=.055;prev=[p.f,1500,2500];return}
+  if(p.n){
+   if(p.cl)t+=p.cl/1000/rate;
+   var s=AC.createBufferSource();s.buffer=NB;s.loop=true;
+   var bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.setValueAtTime(p.f*(p.soft?1.2:1),t);bf.Q.value=p.q||2;
+   var gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(amp*.55,t+.015);
+   gn.gain.setValueAtTime(amp*.55,t+d*.75);gn.gain.linearRampToValueAtTime(0,t+d);
+   s.connect(bf);bf.connect(gn);gn.connect(VOC);s.start(t);s.stop(t+d+.02);
+   if(p.v){var o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.setValueAtTime(f0,t);
+    var g2=AC.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(amp*.3,t+.02);g2.gain.linearRampToValueAtTime(0,t+d);
+    var l2=AC.createBiquadFilter();l2.type='lowpass';l2.frequency.value=700;o2.connect(l2);l2.connect(g2);g2.connect(VOC);o2.start(t);o2.stop(t+d+.02)}
+   t+=d;prev=[400,p.f,2600];return}
+  var osc=AC.createOscillator();osc.type='sawtooth';
+  var pitch=f0*(1-decl*.06);
+  osc.frequency.setValueAtTime(pitch,t);
+  osc.frequency.linearRampToValueAtTime(pitch*(idx===seq.length-1?.92:1.01),t+d);
+  var env=AC.createGain();env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(amp,t+Math.min(.03,d*.3));
+  env.gain.setValueAtTime(amp,t+d*.72);env.gain.linearRampToValueAtTime(0,t+d);
+  var mix=AC.createGain();mix.gain.value=1;
+  [0,1,2].forEach(function(kk){
+   var bp=AC.createBiquadFilter();bp.type='bandpass';
+   bp.frequency.setValueAtTime(prev[kk],t);bp.frequency.linearRampToValueAtTime(p.f[kk],t+Math.min(.045,d*.45));
+   bp.Q.value=kk===0?8:kk===1?10:11;
+   var fg=AC.createGain();fg.gain.value=[1,.55,.25][kk];
+   osc.connect(bp);bp.connect(fg);fg.connect(mix)});
+  mix.connect(env);env.connect(VOC);osc.start(t);osc.stop(t+d+.02);
+  prev=p.f.slice();decl=Math.min(1,decl+.03);t+=d});
+ setTimeout(function(){done&&done()},(t-start)*1000+90)},
+ stop:function(){if(!AC)return;try{VOC.gain.cancelScheduledValues(AC.currentTime);VOC.gain.setValueAtTime(0,AC.currentTime);VOC.gain.setValueAtTime(.85,AC.currentTime+.05)}catch(e){}}};
 var SY=(!AND&&window.speechSynthesis)||null;
-var VP=[{id:'f1',s:'f',n:'Фрося',t:'звонкая, уверенная',a:'queen',p:1.06,r:1.03,v:1,st:'bright',i:0,x:'Привет! Я ферзь Фрося. Обожаю длинные дороги — прямо и по диагонали!'},
-{id:'f2',s:'f',n:'Соня',t:'тёплая, спокойная',a:'bishop',p:1,r:.95,v:.94,st:'soft',i:1,x:'Приветик… Я слон Соня. Говорю тихо и не спеша. Будем кататься с горки на горку.'},
-{id:'f3',s:'f',n:'Звёздочка',t:'лёгкая, сказочная',a:'star',p:1.1,r:.99,v:.98,st:'fairy',i:2,x:'Дзинь! Это я, фея Звёздочка. У каждой клеточки своя сказка!'},
-{id:'m1',s:'m',n:'Гоша',t:'дружелюбный, живой',a:'dragon',p:.96,r:1,v:1,st:'friend',i:0,x:'Привет! Я дракоша Гоша. Ну что, готовы? Сегодня будет шахматный фокус!'},
-{id:'m2',s:'m',n:'Робик',t:'бодрый, весёлый',a:'rook',p:.92,r:1.06,v:1,st:'cheer',i:1,x:'Чух-чух! Я ладья Робик! Только прямо, зато очень быстро!'},
-{id:'m3',s:'m',n:'Степан',t:'мудрый, неспешный',a:'king',p:.88,r:.92,v:.96,st:'wise',i:2,x:'Здравствуй, юный друг. Я король Степан. Не спеши… ход найдётся сам.'}];
-var RV=[],FP=[],MP=[],NAT=0,TTSRU=true;
-var FEM=/female|женск|milena|irina|katya|alyona|tatyana|svetlana|olga|daria|f\d|woman/i,MAL=/male|мужск|pavel|dmitry|yuri|maxim|artem|ivan|m\d|man/i;
+var VP=[{id:'f1',s:'f',n:'Фрося',t:'звонкая, уверенная',a:'queen',p:1.06,r:1.03,v:1,st:'bright',i:0,f0:205,x:'Привет! Я ферзь Фрося. Обожаю длинные дороги — прямо и по диагонали!'},
+{id:'f2',s:'f',n:'Соня',t:'тёплая, спокойная',a:'bishop',p:1,r:.95,v:.94,st:'soft',i:1,f0:190,x:'Приветик… Я слон Соня. Говорю тихо и не спеша. Будем кататься с горки на горку.'},
+{id:'f3',s:'f',n:'Звёздочка',t:'лёгкая, сказочная',a:'star',p:1.1,r:.99,v:.98,st:'fairy',i:2,f0:225,x:'Дзинь! Это я, фея Звёздочка. У каждой клеточки своя сказка!'},
+{id:'m1',s:'m',n:'Гоша',t:'дружелюбный, живой',a:'dragon',p:.96,r:1,v:1,st:'friend',i:0,f0:120,x:'Привет! Я дракоша Гоша. Ну что, готовы? Сегодня будет шахматный фокус!'},
+{id:'m2',s:'m',n:'Робик',t:'бодрый, весёлый',a:'rook',p:.92,r:1.06,v:1,st:'cheer',i:1,f0:108,x:'Чух-чух! Я ладья Робик! Только прямо, зато очень быстро!'},
+{id:'m3',s:'m',n:'Степан',t:'мудрый, неспешный',a:'king',p:.88,r:.92,v:.96,st:'wise',i:2,f0:92,x:'Здравствуй, юный друг. Я король Степан. Не спеши… ход найдётся сам.'}];
+var RV=[],FP=[],MP=[],NAT=0,TTS={ready:false,ru:false,engine:'',engines:[],voices:0,err:'init',known:false};
 function loadVoices(){
-if(AND){var a=[];try{a=JSON.parse(AND.voices()||'[]')}catch(e){}
-RV=a.map(function(v){return{name:v.name,lang:v.lang,quality:v.quality||400,localService:v.local!==false}});
-NAT=RV.filter(function(v){return v.quality>=400}).length;try{TTSRU=AND.ttsRu()}catch(e){TTSRU=RV.length>0}
-FP=RV.filter(function(v){return FEM.test(v.name)});MP=RV.filter(function(v){return MAL.test(v.name)});
-if(!FP.length)FP=RV.filter(function(v,i){return i%2===0});if(!MP.length)MP=RV.filter(function(v,i){return i%2===1});
-if(!FP.length)FP=RV.slice();if(!MP.length)MP=RV.slice()}
-else if(SY){RV=SY.getVoices().filter(function(v){return v.lang&&/^ru/i.test(v.lang)}).map(function(v){return{name:v.name,lang:v.lang,quality:/natural|neural|online|premium|google/i.test(v.name)?500:300,localService:v.localService}});
-NAT=RV.filter(function(v){return v.quality>=400}).length;TTSRU=RV.length>0;
-FP=RV.filter(function(v){return FEM.test(v.name)});MP=RV.filter(function(v){return MAL.test(v.name)});
-if(!FP.length)FP=RV.slice();if(!MP.length)MP=RV.slice().reverse()}
-if($('#vnote'))vNote();if($('#modal .vc'))refreshVoiceCards()}
+ if(AND){
+  try{var st=JSON.parse(AND.ttsStatus()||'{}');TTS={ready:!!st.ready,ru:!!st.ru,engine:st.engine||'',engines:st.engines||[],voices:st.voices||0,err:st.err||'',known:true}}catch(e){}
+  var a=[];try{a=JSON.parse(AND.voices()||'[]')}catch(e){}
+  RV=a.map(function(v){return{name:v.name,lang:v.lang,quality:v.quality||400,localService:v.local!==false}})}
+ else if(SY){RV=SY.getVoices().filter(function(v){return v.lang&&/^ru/i.test(v.lang)}).map(function(v){return{name:v.name,lang:v.lang,quality:/natural|neural|online|premium|google/i.test(v.name)?500:300,localService:v.localService}});
+  TTS={ready:RV.length>0,ru:RV.length>0,engine:'Браузер',engines:[],voices:RV.length,err:'',known:true}}
+ NAT=RV.filter(function(v){return v.quality>=400}).length;
+ var FEM=/female|женск|milena|irina|katya|alyona|tatyana|svetlana|olga|daria|f\d|woman/i,MAL=/male|мужск|pavel|dmitry|yuri|maxim|artem|ivan|m\d|man/i;
+ FP=RV.filter(function(v){return FEM.test(v.name)});MP=RV.filter(function(v){return MAL.test(v.name)});
+ if(!FP.length)FP=RV.filter(function(v,i){return i%2===0});if(!MP.length)MP=RV.filter(function(v,i){return i%2===1});
+ if(!FP.length)FP=RV.slice();if(!MP.length)MP=RV.slice();
+ header();if($('#vnote'))vNote();if($('#modal .vc'))refreshVoiceCards();if($('#diagBox'))renderDiag()}
 if(SY){loadVoices();SY.onvoiceschanged=loadVoices}
-setTimeout(loadVoices,400);setTimeout(loadVoices,1400);
-window.__ckTtsReady=function(){loadVoices();toast('Голоса готовы!')};
+setTimeout(loadVoices,500);setTimeout(loadVoices,1600);setTimeout(loadVoices,3500);
+window.__ckTtsStatus=function(){loadVoices();maybeFallback()};
+window.__ckTtsReady=function(){loadVoices();maybeFallback()};
+function backend(){if(S.vmode==='synth')return 'synth';
+ if(AND)return (TTS.ready&&TTS.ru)?'native':'synth';
+ if(SY&&RV.length)return 'web';return 'synth'}
+function maybeFallback(){if(!AND)return;
+ if(backend()==='synth'&&S.vmode==='auto'&&!S.fallbackTold){S.fallbackTold=1;save();toast('Системного русского голоса нет — включаю встроенный')}}
 function persona(){return VP.filter(function(v){return v.id===S.vid})[0]||VP[0]}
 function vFor(p){var m=S.vox.map[p.id];if(m&&m!=='auto'){var v=RV.filter(function(x){return x.name===m})[0];if(v)return v}
-var pool=p.s==='f'?FP:MP;return pool.length?pool[p.i%pool.length]:(RV.length?RV[p.i%RV.length]:null)}
-function vLabel(p){var v=vFor(p);return v?v.name.replace(/ru-ru-x-|ru-RU-|Microsoft |Google /gi,'').slice(0,26):(AND?'системный голос':'голос браузера')}
+ var pool=p.s==='f'?FP:MP;return pool.length?pool[p.i%pool.length]:(RV.length?RV[p.i%RV.length]:null)}
+function vLabel(p){if(backend()==='synth')return 'встроенный синтез';var v=vFor(p);return v?v.name.replace(/ru-ru-x-|ru-RU-|Microsoft |Google /gi,'').slice(0,26):(TTS.engine||'системный движок')}
 var EMPH=/мат|шах|ферз|ладь|слон|конь|пешк|корол|звёзд|ура|молодец|умница|важно|фокус|вилка|задач|побед|автоигр/i;
 var INTERJ=/^(ура|ой|ух ты|и-го-го|чух-чух|вжух|прыг-скок|топ-топ|дзинь|привет|здравствуй)/i;
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
@@ -420,34 +516,42 @@ if(last)gap=end.indexOf('…')>=0?420:end.indexOf('?')>=0?320:end.indexOf('!')>=
 if(Vx.breath&&live&&(i+1)%3===0&&!last)gap+=130;
 out.push({t:q.t,rate:cl(rate,.6,1.5),pitch:cl(pitch,.6,1.5),vol:cl(vol,.35,1),gap:Math.round(gap*pk)})})});
 return out.length?out:[{t:text,rate:base,pitch:p.p,vol:1,gap:0}]}
-var spToken=0,spTimer=null,curBub=null,ttsId=0,pending={},watch=null;
+var spToken=0,spTimer=null,curBub=null,ttsId=0,pending={};
 function hush(){spToken++;if(spTimer){clearTimeout(spTimer);spTimer=null}pending={};
-if(watch){clearInterval(watch);watch=null}
 if(AND)try{AND.stop()}catch(e){}else if(SY)try{SY.cancel()}catch(e){}
-if(curBub){curBub.classList.remove('spk');curBub=null}}
-function say(text,bub,p){if(!S.voice||!text)return;var per=p||persona(),parts=prosody(text,per),token=++spToken;
-if(spTimer){clearTimeout(spTimer);spTimer=null}pending={};
-if(curBub)curBub.classList.remove('spk');curBub=bub||null;
-if(AND){try{AND.stop()}catch(e){}
-var i=0,next=function(){if(token!==spToken)return;
-if(i>=parts.length){if(curBub){curBub.classList.remove('spk');curBub=null}return}
-var q=parts[i++],id=++ttsId,fired=0;
-var done=function(){if(fired||token!==spToken)return;fired=1;delete pending[id];spTimer=setTimeout(next,q.gap)};
-pending[id]=done;setTimeout(done,3000+q.t.length*130);
-if(curBub)curBub.classList.add('spk');
-try{AND.speak(id,q.t,q.rate,q.pitch,cl(q.vol*(S.vox.vol/100),0,1),(vFor(per)||{}).name||'')}catch(e){done()}};
-next();return}
-if(!SY)return;try{SY.cancel()}catch(e){}
-var v=vFor(per),j=0;watch=setInterval(function(){if(SY.speaking&&!SY.paused)try{SY.resume()}catch(e){}},4000);
-var nx=function(){if(token!==spToken)return;
-if(j>=parts.length){if(curBub){curBub.classList.remove('spk');curBub=null}if(watch){clearInterval(watch);watch=null}return}
-var q=parts[j++],u=new SpeechSynthesisUtterance(q.t);u.lang='ru-RU';
-var nv=SY.getVoices().filter(function(x){return x.name===(v||{}).name})[0];if(nv)u.voice=nv;
-u.rate=q.rate;u.pitch=q.pitch;u.volume=cl(q.vol*(S.vox.vol/100),0,1);
-u.onstart=function(){if(token===spToken&&curBub)curBub.classList.add('spk')};
-var d=function(){if(token!==spToken)return;spTimer=setTimeout(nx,q.gap)};u.onend=d;u.onerror=d;
-try{SY.speak(u)}catch(e){d()}};nx()}
+SYN.stop();if(curBub){curBub.classList.remove('spk');curBub=null}}
+function say(text,bub,p,force){
+ if(!S.voice||!text)return;
+ var per=p||persona(),parts=prosody(text,per),token=++spToken,mode=force||backend();
+ if(spTimer){clearTimeout(spTimer);spTimer=null}pending={};
+ if(curBub)curBub.classList.remove('spk');curBub=bub||null;
+ var i=0,next=function(){
+  if(token!==spToken)return;
+  if(i>=parts.length){if(curBub){curBub.classList.remove('spk');curBub=null}return}
+  var q=parts[i++];if(curBub)curBub.classList.add('spk');
+  var after=function(){if(token!==spToken)return;spTimer=setTimeout(next,q.gap)};
+  if(mode==='native'){
+   var id=++ttsId,fired=0;
+   var fin=function(ok){if(fired||token!==spToken)return;fired=1;delete pending[id];delete pending['f'+id];
+    if(!ok){TTS.ru=false;header();if(!S.fallbackTold){S.fallbackTold=1;save();toast('Движок не ответил — говорю встроенным голосом')}say(text,bub,per,'synth');return}
+    after()};
+   pending[id]=function(){fin(true)};pending['f'+id]=function(){fin(false)};
+   setTimeout(function(){fin(false)},4000+q.t.length*140);
+   try{AND.speak(id,q.t,q.rate,q.pitch,cl(q.vol*(S.vox.vol/100),0,1),(vFor(per)||{}).name||'')}catch(e){fin(false)}
+   return}
+  if(mode==='web'){
+   var u=new SpeechSynthesisUtterance(q.t);u.lang='ru-RU';
+   var vv=vFor(per),nv=SY.getVoices().filter(function(x){return x.name===(vv||{}).name})[0];if(nv)u.voice=nv;
+   u.rate=q.rate;u.pitch=q.pitch;u.volume=cl(q.vol*(S.vox.vol/100),0,1);
+   u.onend=after;u.onerror=after;try{SY.speak(u)}catch(e){after()}
+   return}
+  SYN.say(q.t,{rate:q.rate,f0:per.f0*(q.pitch/per.p)*(1+S.vox.timbre/100),vol:q.vol*(S.vox.vol/100)},after)};
+ if(mode==='native'){try{AND.stop()}catch(e){}}
+ if(mode==='web'){try{SY.cancel()}catch(e){}}
+ if(mode==='synth'){audio();if(AC&&AC.state==='suspended')AC.resume()}
+ next()}
 window.__ckTtsDone=function(id){var f=pending[id];if(f)f()};
+window.__ckTtsFail=function(id,why){TTS.err=why||'fail';var f=pending['f'+id];if(f)f()};
 if(!VP.some(function(v){return v.id===S.vid}))S.vid='f1';
 var K='#43286B';function svg(i){return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">'+i+'</svg>'}
 var S3='stroke="'+K+'" stroke-width="3" stroke-linejoin="round"';
@@ -654,9 +758,11 @@ function header(){$('#hSt').textContent=totStars();$('#hPz').textContent=S.puzSo
 $('#hAl').textContent=S.stick.length+(S.wins>0?1:0)+(S.puzSolved>=10?1:0);
 var any=S.sfx||S.voice||S.music,s=$('#hSound');s.innerHTML=any?'🔊<span>Звук</span>':'🔇<span>Тихо</span>';s.classList.toggle('muted',!any);
 [['#aS',S.sfx,'Эффекты'],['#aV',S.voice,'Голос'],['#aM',S.music,'Музыка']].forEach(function(a){var e=$(a[0]);e.setAttribute('aria-pressed',a[1]?'true':'false');e.title=a[2]+': '+(a[1]?'вкл':'выкл')});
-var p=persona();$('#hVoice').innerHTML='🎙<span>'+esc(p.n)+'</span>';$('#hSpeed').textContent=S.slow?'🐢':'🐇';
+var p=persona();$('#hVoice').innerHTML='🎙<span>'+esc(p.n)+'</span>';
+$('#hVoice').classList.toggle('warn',AND&&TTS.known&&!TTS.ru&&S.vmode!=='synth');
+$('#hSpeed').textContent=S.slow?'🐢':'🐇';
 $$('.say').forEach(function(b){b.textContent=S.voice?'🔊':'🔇';b.classList.toggle('off',!S.voice)})}
-function toast(t){var o=$('#toast');if(o)o.remove();var d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);T.set(function(){d.remove()},2100)}
+function toast(t){var o=$('#toast');if(o)o.remove();var d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);T.set(function(){d.remove()},2400)}
 function goHome(){SFX.click();if(M&&screen==='match'&&!M.over){M.auto=0;persist()}hush();rStart()}
 function bubble(c,txt){var w=$('#bub');if(!w)return;
 w.innerHTML='<div class="bub"><div class="ava" style="background:'+CH[c][1]+'">'+ART[c]()+'</div><p class="bt">'+esc(txt)+'</p><button class="say'+(S.voice?'':' off')+'">'+(S.voice?'🔊':'🔇')+'</button></div>';
@@ -697,10 +803,11 @@ $('#app').innerHTML='<div class="start st"><div class="lg">'+ART.crown()+'</div>
 '<div class="row">'+(S.name?'<button class="btn gr xl" id="go">Продолжить, '+esc(S.name)+'! ➜</button>':'<button class="btn xl" id="go">Начать приключение! 🚀</button>')+
 '<button class="btn go" id="gp">🧩 Задачи</button><button class="btn ca" id="gm">⚔️ Партия</button>'+
 (sm?'<button class="btn sk" id="gr">♟ Доиграть партию</button>':'')+(S.name?'<button class="btn gh" id="gh">🏛 Зал славы</button>':'')+'</div>'+
+'<div class="row"><button class="btn sk sm" id="vt">🎙 Проверить голос</button></div>'+
 (S.name?'<button class="wipe" id="wipe">Начать заново с новым игроком</button>':'')+
-'<div class="feats"><span>🎓 7 уроков</span><span>🧩 10 задач</span><span>⚔️ Бот: 3 силы</span><span>🤖 Автоигра</span><span>🎙 живые голоса</span><span class="off">🎵 музыка выключена</span></div>'+
+'<div class="feats"><span>🎓 7 уроков</span><span>🧩 10 задач</span><span>⚔️ Бот: 3 силы</span><span>🤖 Автоигра</span><span>🎙 встроенный голос</span><span class="off">🎵 музыка выключена</span></div>'+
 '<div class="parade"><span>'+ART.rook()+'</span><span>'+ART.bishop()+'</span><span>'+ART.queen()+'</span><span>'+ART.knight()+'</span><span>'+ART.pawn()+'</span><span>'+ART.king()+'</span></div>'+
-'<p class="tip">🏠 — главный экран. 🎵 включит музыку. 🎙 — голоса. Прогресс сохраняется автоматически.</p></div>';
+'<p class="tip">🏠 — главный экран. 🎙 — голоса и диагностика. Прогресс сохраняется автоматически.</p></div>';
 var ni=$('#ni'),nh=$('#nh');
 var live=function(){var v=nm(ni.value);if(v){S.name=v;save();header();nh.textContent='Играет: '+v+' ✅'}else nh.textContent='Имя появится в партии и в зале славы'};
 ni.oninput=live;ni.onblur=live;
@@ -708,9 +815,10 @@ var ensure=function(){live();if(!S.name){S.name='Друг';save();header()}};
 $('#go').onclick=function(){audio();ensure();SFX.yay();justStarted=1;rMap();T.set(function(){say('Привет, '+S.name+'! Учись, решай задачи и побеждай!')},380)};
 ni.onkeydown=function(e){if(e.key==='Enter')$('#go').click()};
 $('#gp').onclick=function(){audio();ensure();SFX.open();rPuzzles()};$('#gm').onclick=function(){audio();ensure();SFX.open();rSetup()};
+$('#vt').onclick=function(){audio();ensure();voiceModal()};
 var gr=$('#gr');if(gr)gr.onclick=function(){audio();ensure();resume()};var gh=$('#gh');if(gh)gh.onclick=function(){audio();ensure();rHall()};
 var w=$('#wipe');if(w)w.onclick=function(){SFX.click();
-if(w.classList.contains('on')){clearTimeout(wipeT);var keep={sfx:S.sfx,voice:S.voice,music:0,slow:S.slow,vid:S.vid,vox:S.vox,autoSpeed:S.autoSpeed};S=Object.assign(clone(),keep);save();rStart();toast('Новое приключение!')}
+if(w.classList.contains('on')){clearTimeout(wipeT);var keep={sfx:S.sfx,voice:S.voice,music:0,slow:S.slow,vid:S.vid,vmode:S.vmode,vox:S.vox,autoSpeed:S.autoSpeed};S=Object.assign(clone(),keep);save();rStart();toast('Новое приключение!')}
 else{w.classList.add('on');w.textContent='Точно стереть имя, звёзды и рейтинг? Нажми ещё раз!';wipeT=setTimeout(function(){if(document.body.contains(w)){w.classList.remove('on');w.textContent='Начать заново с новым игроком'}},3500)}}}
 var ND1=[[10,78],[27,60],[17,38],[38,24],[55,44],[68,22],[82,40],[91,70]],NM1=[[20,90],[74,80],[24,66],[76,52],[24,38],[76,25],[28,13],[78,6]],
 PD='M10 78Q18 72 27 60 30 48 17 38 12 26 38 24 50 26 55 44 60 34 68 22 76 24 82 40 88 52 91 70',PM='M20 90Q60 88 74 80 80 70 24 66 10 58 76 52 85 44 24 38 8 30 76 25 85 16 28 13 14 8 78 6';
@@ -844,7 +952,7 @@ BOT.forEach(function(b,i){bots+='<button class="cc'+(c.lvl===i+1?' on':'')+'" da
 $('#app').innerHTML='<div class="wrap center st" style="max-width:860px"><div class="row" style="margin:0 0 6px"><button class="hb home" id="hMain">🏠</button><h2 class="h2">⚔️ Шахматная арена</h2></div>'+
 '<p class="sub">Полные правила. В партии есть кнопка автоигры — фигурки ходят сами!</p>'+
 '<div class="lvl">👤 Игроки</div><div class="nrow"><label>Твоё имя<input id="sn" class="nf" maxlength="18" value="'+esc(S.name)+'"></label><label id="fw"'+(c.opp==='human'?'':' style="display:none"')+'>Имя друга<input id="fn" class="nf" maxlength="18" value="'+esc(S.friend)+'"></label></div>'+
-'<div class="lvl">🎯 С кем играем?</div><div class="cards"><button class="cc'+(c.opp==='bot'?' on':'')+'" data-o="bot">'+ART.dragon()+'<b>С ботом</b><small>Три силы на выбор.</small></button><button class="cc'+(c.opp==='human'?' on':'')+'" data-o="human"><span class="emo">👧👦</span><b>С другом рядом</b><small>Вдвоём на одном телефоне.</small></button></div>'+
+'<div class="lvl">🎯 С кем играем?</div><div class="cards"><button class="cc'+(c.opp==='bot'?' on':'')+'" data-o="bot">'+ART.dragon()+'<b>С ботом</b><small>Три силы на выбор.</small></button><button class="cc'+(c.opp==='human'?' on':'')+'" data-o="human"><span class="emo">👧👦</span><b>С другом рядом</b><small>Вдвоём на одном планшете.</small></button></div>'+
 (c.opp==='bot'?'<div class="lvl">💪 Сила бота</div><div class="cards">'+bots+'</div><div class="lvl">🎨 Твой цвет</div><div class="chips">'+['w','b','r'].map(function(k){return '<button class="chip'+(c.color===k?' on':'')+'" data-c="'+k+'">'+(k==='w'?'⚪ Белые':k==='b'?'⚫ Чёрные':'🎲 Случайно')+'</button>'}).join('')+'</div>'
 :'<div class="lvl">🔄 Доска</div><div class="chips"><button class="chip'+(c.flip?' on':'')+'" id="fc">'+(c.flip?'✅ Поворачивается к ходящему':'⬜ Не поворачивается')+'</button></div>')+
 '<div class="row"><button class="btn gr xl" id="play">Начать партию! ♟</button><button class="btn go" id="hz">🏛 Зал славы</button><button class="btn gh" id="hm">🗺 Карта</button></div></div>';
@@ -987,7 +1095,7 @@ $('#app').innerHTML='<div class="wrap st"><div class="row" style="margin:0 0 10p
 '<div class="hp"><h3>🏅 Медали</h3><div class="ach">'+ach+'</div></div></div>'+
 '<div style="display:flex;flex-direction:column;gap:12px"><div class="hp"><h3>📜 Летопись</h3><div class="logs">'+lg+'</div></div>'+
 '<div class="hp"><h3>✨ Рекорды</h3><div class="rec"><span>Быстрая победа</span><b>'+(S.rec.fast?S.rec.fast+' ходов':'—')+'</b></div><div class="rec"><span>Лучший прирост</span><b>'+(S.rec.gain?'+'+S.rec.gain:'—')+'</b></div><div class="rec"><span>Задач без ошибок</span><b>'+Object.values(S.puz).filter(function(v){return v===3}).length+'</b></div></div>'+
-'<div class="hp"><h3>💾 Сохранение</h3><div class="save">Имя «'+esc(me())+'», уроки, задачи, рейтинг и медали сохраняются автоматически'+(AND?' в память приложения':'')+'.<br>'+(S.at?'Последнее: '+dtf(S.at):'')+'</div><div class="row" style="margin-top:8px"><button class="btn gh sm" id="en2">✏️ Имя</button><button class="btn go sm" id="ex">💾 Скачать</button><button class="btn gh sm" id="im">📂 Загрузить</button></div></div></div></div>'+
+'<div class="hp"><h3>💾 Сохранение</h3><div class="save">Имя «'+esc(me())+'», уроки, задачи, рейтинг и медали сохраняются автоматически.<br>'+(S.at?'Последнее: '+dtf(S.at):'')+'</div><div class="row" style="margin-top:8px"><button class="btn gh sm" id="en2">✏️ Имя</button><button class="btn go sm" id="ex">💾 Скачать</button><button class="btn gh sm" id="im">📂 Загрузить</button></div></div></div></div>'+
 '<div class="row"><button class="btn ca" id="hp2">⚔️ Играть партию</button><button class="btn gh" id="hm2">🗺 Карта</button></div></div>';
 $('#hMain').onclick=goHome;$('#hm').onclick=$('#hm2').onclick=rMap;$('#ha').onclick=album;$('#en').onclick=$('#en2').onclick=nameModal;$('#pz').onclick=rPuzzles;$('#hp2').onclick=rSetup;
 var rr=$('#rr');if(rr)rr.onclick=resume;
@@ -1003,34 +1111,57 @@ modal('<button class="hb x">✖</button><h3>🎁 Наклейки '+esc(me())+'<
 var SAMPLE='Привет! Я твой рассказчик. Смотри: зелёные огоньки показывают, куда можно пойти. Попробуй — и всё получится!';
 function voiceCard(p){var on=S.vid===p.id;return '<button class="vc'+(on?' on':'')+'" data-v="'+p.id+'"><span class="va" style="background:'+(p.a==='star'?'#FFF1C9':CH[p.a][1])+'">'+(p.a==='star'?ART.star():ART[p.a]())+'</span><span class="vi"><b>'+p.n+(on?' ✓':'')+'</b><small>'+p.t+'</small><span class="vd" data-dev="'+p.id+'">🎧 '+esc(vLabel(p))+'</span></span><span class="vp" data-play="'+p.id+'">▶</span></button>'}
 function refreshVoiceCards(){$$('#modal .vc').forEach(function(c){var p=VP.filter(function(x){return x.id===c.dataset.v})[0],on=S.vid===p.id;c.classList.toggle('on',on);c.querySelector('b').textContent=p.n+(on?' ✓':'');var d=c.querySelector('[data-dev]');if(d)d.textContent='🎧 '+vLabel(p)})}
+function renderDiag(){var box=$('#diagBox');if(!box)return;
+ var bk=backend(),noRu=AND&&TTS.known&&!TTS.ru;
+ box.className='diag'+(noRu&&S.vmode!=='synth'?' bad':'');
+ var eng=TTS.engines.map(function(e){return '<option value="'+esc(e.name)+'"'+(e.name===TTS.engine?' selected':'')+'>'+esc(e.label||e.name)+'</option>'}).join('');
+ box.innerHTML='<b>🩺 Диагностика голоса</b><p>'+
+ (AND?('Движок: <b>'+esc(TTS.engine||'не найден')+'</b> • русский: <b>'+(TTS.ru?'есть ✅':'нет ❌')+'</b> • голосов: '+TTS.voices+' • состояние: '+esc(TTS.err||'—')):'Браузерный режим: голосов '+RV.length)+
+ '<br>Сейчас говорит: <b>'+(bk==='synth'?'встроенный синтез (офлайн)':bk==='native'?'системный TTS':'голос браузера')+'</b>'+
+ (noRu?'<br>На этом устройстве нет русского системного голоса. Встроенный синтез работает без интернета и без Google — он уже включён.':'')+'</p>'+
+ '<div class="row"><button class="btn go sm" id="dTest">▶ Проверить голос</button>'+
+ (AND?'<button class="btn gh sm" id="dSet">⚙️ Настройки TTS</button><button class="btn gh sm" id="dIns">⬇️ Установить голоса</button>':'')+
+ (AND&&TTS.engines.length>1?'<select class="vsel" id="dEng" style="max-width:220px">'+eng+'</select>':'')+'</div>';
+ $('#dTest').onclick=function(){audio();SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
+ var st=$('#dSet');if(st)st.onclick=function(){SFX.click();AND.installTts()};
+ var ins=$('#dIns');if(ins)ins.onclick=function(){SFX.click();AND.installTts()};
+ var en=$('#dEng');if(en)en.onchange=function(e){SFX.click();AND.setEngine(e.target.value);toast('Пробую движок: '+e.target.value);setTimeout(loadVoices,1500)}}
 function voiceModal(){audio();loadVoices();SFX.click();
-var opts=function(p){return ['<option value="auto">Авто — лучший голос</option>'].concat(RV.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.vox.map[p.id]===v.name?' selected':'')+'>'+esc(v.name.slice(0,40))+'</option>'})).join('')};
-modal('<button class="hb x">✖</button><h3>🎙 Голоса рассказчиков</h3><p class="ms">Шесть характеров: три женских и три мужских. Приложение берёт голоса устройства и добавляет живую интонацию, дыхание и паузы.</p>'+
-(AND&&!TTSRU?'<div class="save" style="background:var(--candyS);border-color:var(--candy);color:var(--candyD)">Русские голоса не установлены.<br><button class="btn ca sm" id="ttsGet" style="margin-top:7px">⬇️ Установить голоса</button></div>':'')+
-'<div class="sect">👧 Женские</div><div class="vg">'+VP.filter(function(p){return p.s==='f'}).map(voiceCard).join('')+'</div><div class="sect">👦 Мужские</div><div class="vg">'+VP.filter(function(p){return p.s==='m'}).map(voiceCard).join('')+'</div>'+
-'<div class="sect">🎚 Студия речи</div><div class="vox"><div class="vh"><b>Рассказывает: <span id="vwho">'+persona().n+'</span></b><button class="btn go sm" id="vplay">▶ Послушать</button><button class="btn gh sm" id="vreset">↺ Сброс</button></div><div class="vgc">'+
-'<div class="vsw">Живая интонация<button id="tlive" aria-pressed="'+!!S.vox.live+'"></button></div><div class="vsw">Эмоции<button id="temo" aria-pressed="'+!!S.vox.emo+'"></button></div><div class="vsw">Дыхание и паузы<button id="tbreath" aria-pressed="'+!!S.vox.breath+'"></button></div><div class="vsw">Медленный темп 🐢<button id="tslow" aria-pressed="'+!!S.slow+'"></button></div>'+
-'<div class="vf"><label>Живость <b id="lexpr">'+S.vox.expr+'%</b></label><input type="range" id="rexpr" min="0" max="100" value="'+S.vox.expr+'"></div>'+
-'<div class="vf"><label>Темп <b id="lrate">'+S.vox.rate+'%</b></label><input type="range" id="rrate" min="70" max="130" value="'+S.vox.rate+'"></div>'+
-'<div class="vf"><label>Паузы <b id="lpause">'+S.vox.pause+'%</b></label><input type="range" id="rpause" min="0" max="180" value="'+S.vox.pause+'"></div>'+
-'<div class="vf"><label>Тембр <b id="ltimbre">'+S.vox.timbre+'</b></label><input type="range" id="rtimbre" min="-12" max="12" value="'+S.vox.timbre+'"></div>'+
-'<div class="vf"><label>Громкость <b id="lvol">'+S.vox.vol+'%</b></label><input type="range" id="rvol" min="40" max="100" value="'+S.vox.vol+'"></div>'+
-'<div class="vf"><label>Голос устройства</label><select class="vsel" id="vdev">'+opts(persona())+'</select></div></div><div class="vstat" id="vnote"></div></div>');
-var who=function(){var p=persona();$('#vwho').textContent=p.n;var d=$('#vdev');if(d){d.innerHTML=opts(p);d.value=S.vox.map[p.id]||'auto'}};
-var deb=null,prev=function(){if(!S.voice)return;clearTimeout(deb);deb=setTimeout(function(){say(SAMPLE,null,persona())},280)};
-var tg=$('#ttsGet');if(tg)tg.onclick=function(){SFX.click();AND.installTts()};
-$$('#modal .vc').forEach(function(c){c.onclick=function(e){var pl=e.target.closest('.vp'),p=VP.filter(function(x){return x.id===(pl?pl.dataset.play:c.dataset.v)})[0];
-if(!S.voice){toast('Голос выключен — включи 🗣 сверху!');return}SFX.click();if(!pl){S.vid=p.id;save();header();refreshVoiceCards();who()}say(p.x,null,p)}});
-var br=function(id,k,lab,f){var el=$(id);el.oninput=function(){S.vox[k]=+el.value;$(lab).textContent=f(+el.value);save();prev()}};
-br('#rexpr','expr','#lexpr',function(v){return v+'%'});br('#rrate','rate','#lrate',function(v){return v+'%'});br('#rpause','pause','#lpause',function(v){return v+'%'});br('#rtimbre','timbre','#ltimbre',function(v){return v});br('#rvol','vol','#lvol',function(v){return v+'%'});
-var bs=function(id,fn){var b=$(id);b.onclick=function(){fn();b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');save();header();SFX.click();prev()}};
-bs('#tlive',function(){S.vox.live=S.vox.live?0:1});bs('#temo',function(){S.vox.emo=S.vox.emo?0:1});bs('#tbreath',function(){S.vox.breath=S.vox.breath?0:1});bs('#tslow',function(){S.slow=S.slow?0:1});
-$('#vdev').onchange=function(e){S.vox.map[persona().id]=e.target.value;save();refreshVoiceCards();header();SFX.click();prev()};
-$('#vplay').onclick=function(){SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
-$('#vreset').onclick=function(){S.vox=Object.assign({},VOXDEF,{map:{}});S.slow=0;save();closeM();voiceModal();SFX.open()};
-who();vNote()}
+ var opts=function(p){return ['<option value="auto">Авто — лучший голос</option>'].concat(RV.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.vox.map[p.id]===v.name?' selected':'')+'>'+esc(v.name.slice(0,40))+'</option>'})).join('')};
+ modal('<button class="hb x">✖</button><h3>🎙 Голоса рассказчиков</h3><p class="ms">Шесть характеров. Если системного русского голоса нет (например, на Huawei без Google), работает встроенный офлайн-синтез.</p>'+
+ '<div id="diagBox"></div>'+
+ '<div class="sect">👧 Женские</div><div class="vg">'+VP.filter(function(p){return p.s==='f'}).map(voiceCard).join('')+'</div><div class="sect">👦 Мужские</div><div class="vg">'+VP.filter(function(p){return p.s==='m'}).map(voiceCard).join('')+'</div>'+
+ '<div class="sect">🎚 Студия речи</div><div class="vox"><div class="vh"><b>Рассказывает: <span id="vwho">'+persona().n+'</span></b><button class="btn go sm" id="vplay">▶ Послушать</button><button class="btn gh sm" id="vreset">↺ Сброс</button></div><div class="vgc">'+
+ '<div class="vsw">Встроенный голос (офлайн)<button id="tsyn" aria-pressed="'+(S.vmode==='synth')+'"></button></div>'+
+ '<div class="vsw">Живая интонация<button id="tlive" aria-pressed="'+!!S.vox.live+'"></button></div>'+
+ '<div class="vsw">Эмоции<button id="temo" aria-pressed="'+!!S.vox.emo+'"></button></div>'+
+ '<div class="vsw">Дыхание и паузы<button id="tbreath" aria-pressed="'+!!S.vox.breath+'"></button></div>'+
+ '<div class="vsw">Медленный темп 🐢<button id="tslow" aria-pressed="'+!!S.slow+'"></button></div>'+
+ '<div class="vf"><label>Живость <b id="lexpr">'+S.vox.expr+'%</b></label><input type="range" id="rexpr" min="0" max="100" value="'+S.vox.expr+'"></div>'+
+ '<div class="vf"><label>Темп <b id="lrate">'+S.vox.rate+'%</b></label><input type="range" id="rrate" min="70" max="130" value="'+S.vox.rate+'"></div>'+
+ '<div class="vf"><label>Паузы <b id="lpause">'+S.vox.pause+'%</b></label><input type="range" id="rpause" min="0" max="180" value="'+S.vox.pause+'"></div>'+
+ '<div class="vf"><label>Тембр <b id="ltimbre">'+S.vox.timbre+'</b></label><input type="range" id="rtimbre" min="-12" max="12" value="'+S.vox.timbre+'"></div>'+
+ '<div class="vf"><label>Громкость <b id="lvol">'+S.vox.vol+'%</b></label><input type="range" id="rvol" min="40" max="100" value="'+S.vox.vol+'"></div>'+
+ '<div class="vf"><label>Системный голос</label><select class="vsel" id="vdev">'+opts(persona())+'</select></div></div><div class="vstat" id="vnote"></div></div>');
+ renderDiag();
+ var who=function(){var p=persona();$('#vwho').textContent=p.n;var d=$('#vdev');if(d){d.innerHTML=opts(p);d.value=S.vox.map[p.id]||'auto'}};
+ var deb=null,prev=function(){if(!S.voice)return;clearTimeout(deb);deb=setTimeout(function(){say(SAMPLE,null,persona())},280)};
+ $$('#modal .vc').forEach(function(c){c.onclick=function(e){var pl=e.target.closest('.vp'),p=VP.filter(function(x){return x.id===(pl?pl.dataset.play:c.dataset.v)})[0];
+ if(!S.voice){toast('Голос выключен — включи 🗣 сверху!');return}SFX.click();if(!pl){S.vid=p.id;save();header();refreshVoiceCards();who()}say(p.x,null,p)}});
+ var br=function(id,k,lab,f){var el=$(id);el.oninput=function(){S.vox[k]=+el.value;$(lab).textContent=f(+el.value);save();prev()}};
+ br('#rexpr','expr','#lexpr',function(v){return v+'%'});br('#rrate','rate','#lrate',function(v){return v+'%'});br('#rpause','pause','#lpause',function(v){return v+'%'});br('#rtimbre','timbre','#ltimbre',function(v){return v});br('#rvol','vol','#lvol',function(v){return v+'%'});
+ var bs=function(id,fn){var b=$(id);b.onclick=function(){fn();b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');save();header();SFX.click();renderDiag();refreshVoiceCards();prev()}};
+ bs('#tsyn',function(){S.vmode=S.vmode==='synth'?'auto':'synth';S.fallbackTold=1});
+ bs('#tlive',function(){S.vox.live=S.vox.live?0:1});bs('#temo',function(){S.vox.emo=S.vox.emo?0:1});bs('#tbreath',function(){S.vox.breath=S.vox.breath?0:1});bs('#tslow',function(){S.slow=S.slow?0:1});
+ $('#vdev').onchange=function(e){S.vox.map[persona().id]=e.target.value;save();refreshVoiceCards();header();SFX.click();prev()};
+ $('#vplay').onclick=function(){SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
+ $('#vreset').onclick=function(){S.vox=Object.assign({},VOXDEF,{map:{}});S.slow=0;save();closeM();voiceModal();SFX.open()};
+ who();vNote()}
 function vNote(){var n=$('#vnote');if(!n)return;
-n.innerHTML='<span class="'+(RV.length?'n':'w')+'">Голосов: '+RV.length+'</span><span class="'+(NAT?'n':'w')+'">'+(NAT?'Качественных: '+NAT:'Базовые голоса')+'</span><span>'+(AND?'Системный TTS Android':'Браузерный TTS')+'</span><span class="n">Интонация: '+(S.vox.live?'вкл':'выкл')+'</span>'}
+ n.innerHTML='<span class="'+(RV.length?'n':'w')+'">Системных голосов: '+RV.length+'</span>'+
+ '<span class="'+(backend()==='synth'?'w':'n')+'">Активен: '+(backend()==='synth'?'встроенный':backend()==='native'?'системный':'браузерный')+'</span>'+
+ '<span class="n">Интонация: '+(S.vox.live?'вкл':'выкл')+'</span>';
+ var w=$('#vwho');if(w)w.textContent=persona().n}
 var MSG={sfx:['Эффекты включены!','Эффекты выключены'],voice:['Голос включён!','Голос выключен'],music:['Музыка включена!','Музыка выключена']};
 function toggle(k){audio();S[k]=S[k]?0:1;applyAudio();save();header();toast(MSG[k][S[k]?0:1]);if(S[k]){if(k==='sfx')SFX.open();else if(k==='voice')say('Голос включён! Я снова с тобой.');else SFX.click()}}
 $('#aS').onclick=function(){toggle('sfx')};$('#aV').onclick=function(){toggle('voice')};$('#aM').onclick=function(){toggle('music')};
@@ -1055,7 +1186,7 @@ if(screen==='match'){if(M)M.auto=0;persist();rMap();return true}
 if(['lesson','reward','diploma','puzzle','puzzles','hall','setup'].indexOf(screen)>=0){rMap();return true}
 return false};
 window.__ckPause=function(){hush();if(AC)try{AC.suspend()}catch(e){};if(M&&screen==='match'&&!M.over)persist();else save()};
-window.__ckResume=function(){if(AC)try{AC.resume()}catch(e){};header()};
+window.__ckResume=function(){if(AC)try{AC.resume()}catch(e){};loadVoices();header()};
 document.addEventListener('visibilitychange',function(){if(document.hidden)window.__ckPause();else window.__ckResume()});
-fxSize();header();rStart();
+fxSize();header();rStart();loadVoices();setTimeout(maybeFallback,2200);
 </script></body></html>
