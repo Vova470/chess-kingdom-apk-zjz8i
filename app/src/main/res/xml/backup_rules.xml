@@ -1,0 +1,4 @@
+<full-backup-content>
+    <include domain="sharedpref" path="chess_kingdom.xml"/>
+    <include domain="file" path="progress.json"/>
+</full-backup-content>
