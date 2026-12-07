@@ -82,6 +82,7 @@ h1,h2,h3,h4{font-family:var(--disp);font-weight:700}
 .node.nope{animation:wig .45s}@keyframes wig{25%{transform:translate(-50%,-50%) rotate(-7deg)}75%{transform:translate(-50%,-50%) rotate(7deg)}}
 .bn{display:flex;align-items:center;gap:11px;justify-content:center;flex-wrap:wrap;max-width:820px;margin:0 auto 10px;border:4px solid var(--grapeS);border-radius:20px;padding:12px 14px}
 .bn.a1{background:linear-gradient(120deg,#EDE4FF,#FFE1EC 55%,#FFF1C9)}.bn.a2{background:linear-gradient(120deg,#DFF7E7,#DDF3FF 55%,#FFF1C9)}
+.bn.a3{background:linear-gradient(120deg,#FFF1C9,#DFF7E7 55%,#DDF3FF);border-color:var(--gold)}
 .bn .art{display:flex;gap:2px}.bn .art svg{width:40px}
 .bn .tx{flex:1;min-width:180px;text-align:left}.bn b{font-family:var(--disp);font-size:16px;color:var(--grapeD);display:block}.bn small{font-weight:800;color:var(--soft);font-size:11.5px}
 @media(max-width:760px){.scene{width:min(480px,94vw);aspect-ratio:4/5}.node{width:54px;height:54px}.node b{font-size:9.5px}.node .ns{top:calc(100% + 22px)}}
@@ -302,7 +303,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;heigh
 var $=function(s){return document.querySelector(s)},$$=function(s){return [].slice.call(document.querySelectorAll(s))};
 var AND=(typeof window.Android!=='undefined')?window.Android:null;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function rnd(a,b){return a+Math.random()*(b-a)}function pick(a){return a[Math.floor(Math.random()*a.length)]}function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function rnd(a,b){return a+Math.random()*(b-a)}function ri(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=ri(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
 var F='abcdefgh';function IX(r,c){return r*8+c}function ROW(i){return i>>3}function COL(i){return i&7}function OK(r,c){return r>=0&&r<8&&c>=0&&c<8}
 function sq(i){return F[i&7]+(8-(i>>3))}function unq(s){return IX(8-(+s[1]),F.indexOf(s[0]))}
 var T={ids:[],set:function(f,m){var id=setTimeout(f,m);this.ids.push(id);return id},clear:function(){this.ids.forEach(clearTimeout);this.ids=[]}};
@@ -310,21 +313,27 @@ function dt(t){return new Date(t).toLocaleDateString('ru-RU',{day:'numeric',mont
 function dtf(t){return new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}
 function b64(s){var b=new TextEncoder().encode(s),r='';for(var i=0;i<b.length;i++)r+=String.fromCharCode(b[i]);return btoa(r)}
 function unb64(s){return new TextDecoder().decode(Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)}))}
-var KEY='chessKingdom.v4';
+var KEY='chessKingdom.v5';
 var VOXDEF={live:1,expr:74,rate:100,pause:105,timbre:0,vol:100,breath:1,emo:1,map:{}};
-var DEF={name:'',friend:'Друг',sfx:1,voice:1,music:0,mix:null,slow:0,vid:'f1',vmode:'auto',unlocked:1,stars:{},stick:[],diploma:0,wins:0,games:0,draws:0,losses:0,cfg:{opp:'bot',lvl:1,color:'w',flip:1},rating:1000,best:1000,streak:0,bstreak:0,log:[],seen:[],rec:{fast:null,gain:0},puz:{},puzSolved:0,saved:null,at:null,vox:Object.assign({},VOXDEF),autoSpeed:1};
+var DEF={name:'',friend:'Друг',sfx:1,voice:1,music:0,mix:null,slow:0,vid:'f1',vmode:'auto',unlocked:1,stars:{},stick:[],diploma:0,wins:0,games:0,draws:0,losses:0,cfg:{opp:'bot',lvl:1,color:'w',flip:1},rating:1000,best:1000,streak:0,bstreak:0,log:[],seen:[],rec:{fast:null,gain:0},puz:{},puzVer:0,puzSolved:0,gen:{n:0,streak:0,best:0,lvl:[0,0,0]},genLvl:1,saved:null,at:null,vox:Object.assign({},VOXDEF),autoSpeed:1};
 function clone(){return JSON.parse(JSON.stringify(DEF))}
 function nm(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,18)}
 var S=clone();
 (function(){var web=null,nat=null;
-try{var r=localStorage.getItem(KEY)||localStorage.getItem('chessKingdom.v3');if(r)web=JSON.parse(r)}catch(e){}
+try{var r=localStorage.getItem(KEY)||localStorage.getItem('chessKingdom.v4')||localStorage.getItem('chessKingdom.v3');if(r)web=JSON.parse(r)}catch(e){}
 if(AND){try{var n=AND.storeLoad();if(n)nat=JSON.parse(n)}catch(e){}}
 var d=(nat&&(!web||(nat.at||0)>(web.at||0)))?nat:web;
 if(d)S=Object.assign(clone(),d);
-S.vox=Object.assign({},VOXDEF,S.vox||{});S.cfg=Object.assign(clone().cfg,S.cfg||{});fix();S.music=0})();
+S.vox=Object.assign({},VOXDEF,S.vox||{});S.cfg=Object.assign(clone().cfg,S.cfg||{});S.gen=Object.assign(clone().gen,S.gen||{});
+fix();S.music=0})();
 function fix(){S.name=nm(S.name);S.friend=nm(S.friend)||'Друг';S.stars=S.stars||{};S.stick=Array.isArray(S.stick)?S.stick:[];
 S.log=Array.isArray(S.log)?S.log.slice(0,60):[];S.seen=Array.isArray(S.seen)?S.seen:[];S.puz=(S.puz&&typeof S.puz==='object')?S.puz:{};
 S.rec=Object.assign({fast:null,gain:0},S.rec||{});S.vox.map=(S.vox.map&&typeof S.vox.map==='object')?S.vox.map:{};
+S.gen=Object.assign({n:0,streak:0,best:0,lvl:[0,0,0]},S.gen||{});
+if(!Array.isArray(S.gen.lvl)||S.gen.lvl.length!==3)S.gen.lvl=[0,0,0];
+['n','streak','best'].forEach(function(k){S.gen[k]=Math.max(0,Math.round(+S.gen[k]||0))});
+S.genLvl=cl(Math.round(+S.genLvl||1),1,3);
+if(S.puzVer!==3){S.puz={};S.puzVer=3;S.seen=[]}
 ['expr','rate','pause','timbre','vol'].forEach(function(k){S.vox[k]=Math.round(+S.vox[k]||VOXDEF[k])});
 S.vox.expr=cl(S.vox.expr,0,100);S.vox.rate=cl(S.vox.rate,70,130);S.vox.pause=cl(S.vox.pause,0,180);S.vox.timbre=cl(S.vox.timbre,-12,12);S.vox.vol=cl(S.vox.vol,40,100);
 ['live','breath','emo'].forEach(function(k){S.vox[k]=S.vox[k]?1:0});
@@ -339,7 +348,7 @@ function me(){return S.name||'Юный шахматист'}function fr(){return 
 function totStars(){return Object.values(S.stars).reduce(function(a,b){return a+b},0)}
 function puzStars(){return Object.values(S.puz).reduce(function(a,b){return a+b},0)}
 function lessonsDone(){return [0,1,2,3,4,5,6].filter(function(i){return S.stick.indexOf(i)>=0}).length}
-var screen='start',L=null,M=null,Q=null,V=null,justStarted=0,wipeT=null;
+var screen='start',L=null,M=null,Q=null,V=null,G=null,justStarted=0,wipeT=null;
 var AC=null,MG=null,SG=null,MUG=null,VOC=null,NB=null,step=0,nt=0;
 function audio(){if(AC)return;var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
 MG=AC.createGain();MG.gain.value=.9;MG.connect(AC.destination);
@@ -373,7 +382,6 @@ var MEL=['E5','G5','C6','G5','A5','G5','E5',0,'D5','E5','G5','A5','G5','E5','D5'
 function music(){if(!AC)return;if(!S.music||AC.state!=='running'){nt=AC.currentTime+.2;return}
 while(nt<AC.currentTime+.55){var n=MEL[step++%MEL.length];if(n){var f=NF[n],t=nt,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;
 g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(g);g.connect(MUG);o.start(t);o.stop(t+1.05)}nt+=.42}}
-/* ===== встроенный синтез русской речи (офлайн) ===== */
 var PH={a:{v:1,f:[730,1150,2600],d:135},o:{v:1,f:[520,900,2500],d:135},u:{v:1,f:[320,760,2400],d:130},
 i:{v:1,f:[300,2250,3000],d:130},e:{v:1,f:[520,1800,2600],d:130},y:{v:1,f:[400,1400,2600],d:125},
 m:{v:1,f:[250,1100,2200],d:70,a:.45},n:{v:1,f:[250,1700,2600],d:70,a:.55},
@@ -386,74 +394,74 @@ var MAP={'а':'a','о':'o','у':'u','ы':'y','э':'e','и':'i','б':'b','п':'p'
 var IOT={'е':['j','e'],'ё':['j','o'],'ю':['j','u'],'я':['j','a']};
 var DEVOICE={b:'p',v:'f',d:'t',z:'s',g:'k',zh:'sh'};
 function phonemes(text){
- var t=' '+text.toLowerCase().replace(/[^а-яё\s.,!?;:—-]/g,' ')+' ',out=[];
- for(var i=1;i<t.length-1;i++){
-  var ch=t[i],nx=t[i+1],soft=(nx==='и'||nx==='е'||nx==='ь'||nx==='ё'||nx==='ю'||nx==='я');
-  if(ch===' '||ch==='—'||ch==='-'){if(out.length&&out[out.length-1].k!=='pause')out.push({k:'pause',d:90});continue}
-  if(ch===','||ch===';'){out.push({k:'pause',d:170});continue}
-  if(ch==='.'||ch==='!'||ch==='?'){out.push({k:'pause',d:280});continue}
-  if(ch===':'){out.push({k:'pause',d:190});continue}
-  if(ch==='ь'){if(out.length&&out[out.length-1].pl)out[out.length-1].soft=1;continue}
-  if(ch==='ъ'){out.push({k:'pause',d:35});continue}
-  var keys=IOT[ch]||(MAP[ch]?[MAP[ch]]:null);if(!keys)continue;
-  var boundary=!/[а-яё]/.test(nx);
-  keys.forEach(function(kk,ii){
-   var base=PH[kk];if(!base)return;
-   if(boundary&&ii===keys.length-1&&DEVOICE[kk]){kk=DEVOICE[kk];base=PH[kk]}
-   var p={k:kk,pl:base.p,f:base.f?base.f.slice():null,d:base.d,a:base.a||1,v:base.v,n:base.n,q:base.q,tr:base.tr,cl:base.cl};
-   if(soft&&!IOT[ch]&&base.p)p.soft=1;
-   if(soft&&base.f&&!base.p&&!base.n&&kk!=='j'&&ii===0)p.f=[base.f[0],Math.min(base.f[1]+280,2400),base.f[2]];
-   out.push(p)})}
- return out}
+var t=' '+text.toLowerCase().replace(/[^а-яё\s.,!?;:—-]/g,' ')+' ',out=[];
+for(var i=1;i<t.length-1;i++){
+var ch=t[i],nx=t[i+1],soft=(nx==='и'||nx==='е'||nx==='ь'||nx==='ё'||nx==='ю'||nx==='я');
+if(ch===' '||ch==='—'||ch==='-'){if(out.length&&out[out.length-1].k!=='pause')out.push({k:'pause',d:90});continue}
+if(ch===','||ch===';'){out.push({k:'pause',d:170});continue}
+if(ch==='.'||ch==='!'||ch==='?'){out.push({k:'pause',d:280});continue}
+if(ch===':'){out.push({k:'pause',d:190});continue}
+if(ch==='ь'){if(out.length&&out[out.length-1].pl)out[out.length-1].soft=1;continue}
+if(ch==='ъ'){out.push({k:'pause',d:35});continue}
+var keys=IOT[ch]||(MAP[ch]?[MAP[ch]]:null);if(!keys)continue;
+var boundary=!/[а-яё]/.test(nx);
+keys.forEach(function(kk,ii){
+var base=PH[kk];if(!base)return;
+if(boundary&&ii===keys.length-1&&DEVOICE[kk]){kk=DEVOICE[kk];base=PH[kk]}
+var p={k:kk,pl:base.p,f:base.f?base.f.slice():null,d:base.d,a:base.a||1,v:base.v,n:base.n,q:base.q,tr:base.tr,cl:base.cl};
+if(soft&&!IOT[ch]&&base.p)p.soft=1;
+if(soft&&base.f&&!base.p&&!base.n&&kk!=='j'&&ii===0)p.f=[base.f[0],Math.min(base.f[1]+280,2400),base.f[2]];
+out.push(p)})}
+return out}
 var SYN={say:function(text,o,done){
- audio();if(!AC){done&&done();return}
- var seq=phonemes(text);if(!seq.length){done&&done();return}
- var rate=cl(o.rate||1,.6,1.6),f0=cl(o.f0||120,70,260),vol=cl(o.vol==null?1:o.vol,0,1)*.5;
- var t=AC.currentTime+.05,start=t,prev=[500,1500,2500],decl=0;
- seq.forEach(function(p,idx){
-  var d=(p.d||70)/1000/rate;
-  if(p.k==='pause'){t+=d;return}
-  var amp=vol*(p.a||1);
-  if(p.pl){
-   t+=(p.cl||30)/1000/rate;
-   var b=AC.createBufferSource();b.buffer=NB;
-   var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=p.f*(p.soft?1.25:1);bp.Q.value=1.1;
-   var g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp*1.5,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
-   b.connect(bp);bp.connect(g);g.connect(VOC);b.start(t);b.stop(t+.06);
-   if(p.v){var ov=AC.createOscillator();ov.type='sawtooth';ov.frequency.setValueAtTime(f0*.9,t);
-    var gv=AC.createGain();gv.gain.setValueAtTime(0,t);gv.gain.linearRampToValueAtTime(amp*.35,t+.01);gv.gain.exponentialRampToValueAtTime(.0001,t+.05);
-    var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
-    ov.connect(lp);lp.connect(gv);gv.connect(VOC);ov.start(t);ov.stop(t+.06)}
-   t+=.055;prev=[p.f,1500,2500];return}
-  if(p.n){
-   if(p.cl)t+=p.cl/1000/rate;
-   var s=AC.createBufferSource();s.buffer=NB;s.loop=true;
-   var bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.setValueAtTime(p.f*(p.soft?1.2:1),t);bf.Q.value=p.q||2;
-   var gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(amp*.55,t+.015);
-   gn.gain.setValueAtTime(amp*.55,t+d*.75);gn.gain.linearRampToValueAtTime(0,t+d);
-   s.connect(bf);bf.connect(gn);gn.connect(VOC);s.start(t);s.stop(t+d+.02);
-   if(p.v){var o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.setValueAtTime(f0,t);
-    var g2=AC.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(amp*.3,t+.02);g2.gain.linearRampToValueAtTime(0,t+d);
-    var l2=AC.createBiquadFilter();l2.type='lowpass';l2.frequency.value=700;o2.connect(l2);l2.connect(g2);g2.connect(VOC);o2.start(t);o2.stop(t+d+.02)}
-   t+=d;prev=[400,p.f,2600];return}
-  var osc=AC.createOscillator();osc.type='sawtooth';
-  var pitch=f0*(1-decl*.06);
-  osc.frequency.setValueAtTime(pitch,t);
-  osc.frequency.linearRampToValueAtTime(pitch*(idx===seq.length-1?.92:1.01),t+d);
-  var env=AC.createGain();env.gain.setValueAtTime(0,t);
-  env.gain.linearRampToValueAtTime(amp,t+Math.min(.03,d*.3));
-  env.gain.setValueAtTime(amp,t+d*.72);env.gain.linearRampToValueAtTime(0,t+d);
-  var mix=AC.createGain();mix.gain.value=1;
-  [0,1,2].forEach(function(kk){
-   var bp=AC.createBiquadFilter();bp.type='bandpass';
-   bp.frequency.setValueAtTime(prev[kk],t);bp.frequency.linearRampToValueAtTime(p.f[kk],t+Math.min(.045,d*.45));
-   bp.Q.value=kk===0?8:kk===1?10:11;
-   var fg=AC.createGain();fg.gain.value=[1,.55,.25][kk];
-   osc.connect(bp);bp.connect(fg);fg.connect(mix)});
-  mix.connect(env);env.connect(VOC);osc.start(t);osc.stop(t+d+.02);
-  prev=p.f.slice();decl=Math.min(1,decl+.03);t+=d});
- setTimeout(function(){done&&done()},(t-start)*1000+90)},
- stop:function(){if(!AC)return;try{VOC.gain.cancelScheduledValues(AC.currentTime);VOC.gain.setValueAtTime(0,AC.currentTime);VOC.gain.setValueAtTime(.85,AC.currentTime+.05)}catch(e){}}};
+audio();if(!AC){done&&done();return}
+var seq=phonemes(text);if(!seq.length){done&&done();return}
+var rate=cl(o.rate||1,.6,1.6),f0=cl(o.f0||120,70,260),vol=cl(o.vol==null?1:o.vol,0,1)*.5;
+var t=AC.currentTime+.05,start=t,prev=[500,1500,2500],decl=0;
+seq.forEach(function(p,idx){
+var d=(p.d||70)/1000/rate;
+if(p.k==='pause'){t+=d;return}
+var amp=vol*(p.a||1);
+if(p.pl){
+t+=(p.cl||30)/1000/rate;
+var b=AC.createBufferSource();b.buffer=NB;
+var bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=p.f*(p.soft?1.25:1);bp.Q.value=1.1;
+var g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp*1.5,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+b.connect(bp);bp.connect(g);g.connect(VOC);b.start(t);b.stop(t+.06);
+if(p.v){var ov=AC.createOscillator();ov.type='sawtooth';ov.frequency.setValueAtTime(f0*.9,t);
+var gv=AC.createGain();gv.gain.setValueAtTime(0,t);gv.gain.linearRampToValueAtTime(amp*.35,t+.01);gv.gain.exponentialRampToValueAtTime(.0001,t+.05);
+var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
+ov.connect(lp);lp.connect(gv);gv.connect(VOC);ov.start(t);ov.stop(t+.06)}
+t+=.055;prev=[p.f,1500,2500];return}
+if(p.n){
+if(p.cl)t+=p.cl/1000/rate;
+var s=AC.createBufferSource();s.buffer=NB;s.loop=true;
+var bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.setValueAtTime(p.f*(p.soft?1.2:1),t);bf.Q.value=p.q||2;
+var gn=AC.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(amp*.55,t+.015);
+gn.gain.setValueAtTime(amp*.55,t+d*.75);gn.gain.linearRampToValueAtTime(0,t+d);
+s.connect(bf);bf.connect(gn);gn.connect(VOC);s.start(t);s.stop(t+d+.02);
+if(p.v){var o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.setValueAtTime(f0,t);
+var g2=AC.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(amp*.3,t+.02);g2.gain.linearRampToValueAtTime(0,t+d);
+var l2=AC.createBiquadFilter();l2.type='lowpass';l2.frequency.value=700;o2.connect(l2);l2.connect(g2);g2.connect(VOC);o2.start(t);o2.stop(t+d+.02)}
+t+=d;prev=[400,p.f,2600];return}
+var osc=AC.createOscillator();osc.type='sawtooth';
+var pitch=f0*(1-decl*.06);
+osc.frequency.setValueAtTime(pitch,t);
+osc.frequency.linearRampToValueAtTime(pitch*(idx===seq.length-1?.92:1.01),t+d);
+var env=AC.createGain();env.gain.setValueAtTime(0,t);
+env.gain.linearRampToValueAtTime(amp,t+Math.min(.03,d*.3));
+env.gain.setValueAtTime(amp,t+d*.72);env.gain.linearRampToValueAtTime(0,t+d);
+var mix=AC.createGain();mix.gain.value=1;
+[0,1,2].forEach(function(kk){
+var bp=AC.createBiquadFilter();bp.type='bandpass';
+bp.frequency.setValueAtTime(prev[kk],t);bp.frequency.linearRampToValueAtTime(p.f[kk],t+Math.min(.045,d*.45));
+bp.Q.value=kk===0?8:kk===1?10:11;
+var fg=AC.createGain();fg.gain.value=[1,.55,.25][kk];
+osc.connect(bp);bp.connect(fg);fg.connect(mix)});
+mix.connect(env);env.connect(VOC);osc.start(t);osc.stop(t+d+.02);
+prev=p.f.slice();decl=Math.min(1,decl+.03);t+=d});
+setTimeout(function(){done&&done()},(t-start)*1000+90)},
+stop:function(){if(!AC)return;try{VOC.gain.cancelScheduledValues(AC.currentTime);VOC.gain.setValueAtTime(0,AC.currentTime);VOC.gain.setValueAtTime(.85,AC.currentTime+.05)}catch(e){}}};
 var SY=(!AND&&window.speechSynthesis)||null;
 var VP=[{id:'f1',s:'f',n:'Фрося',t:'звонкая, уверенная',a:'queen',p:1.06,r:1.03,v:1,st:'bright',i:0,f0:205,x:'Привет! Я ферзь Фрося. Обожаю длинные дороги — прямо и по диагонали!'},
 {id:'f2',s:'f',n:'Соня',t:'тёплая, спокойная',a:'bishop',p:1,r:.95,v:.94,st:'soft',i:1,f0:190,x:'Приветик… Я слон Соня. Говорю тихо и не спеша. Будем кататься с горки на горку.'},
@@ -463,32 +471,32 @@ var VP=[{id:'f1',s:'f',n:'Фрося',t:'звонкая, уверенная',a:'
 {id:'m3',s:'m',n:'Степан',t:'мудрый, неспешный',a:'king',p:.88,r:.92,v:.96,st:'wise',i:2,f0:92,x:'Здравствуй, юный друг. Я король Степан. Не спеши… ход найдётся сам.'}];
 var RV=[],FP=[],MP=[],NAT=0,TTS={ready:false,ru:false,engine:'',engines:[],voices:0,err:'init',known:false};
 function loadVoices(){
- if(AND){
-  try{var st=JSON.parse(AND.ttsStatus()||'{}');TTS={ready:!!st.ready,ru:!!st.ru,engine:st.engine||'',engines:st.engines||[],voices:st.voices||0,err:st.err||'',known:true}}catch(e){}
-  var a=[];try{a=JSON.parse(AND.voices()||'[]')}catch(e){}
-  RV=a.map(function(v){return{name:v.name,lang:v.lang,quality:v.quality||400,localService:v.local!==false}})}
- else if(SY){RV=SY.getVoices().filter(function(v){return v.lang&&/^ru/i.test(v.lang)}).map(function(v){return{name:v.name,lang:v.lang,quality:/natural|neural|online|premium|google/i.test(v.name)?500:300,localService:v.localService}});
-  TTS={ready:RV.length>0,ru:RV.length>0,engine:'Браузер',engines:[],voices:RV.length,err:'',known:true}}
- NAT=RV.filter(function(v){return v.quality>=400}).length;
- var FEM=/female|женск|milena|irina|katya|alyona|tatyana|svetlana|olga|daria|f\d|woman/i,MAL=/male|мужск|pavel|dmitry|yuri|maxim|artem|ivan|m\d|man/i;
- FP=RV.filter(function(v){return FEM.test(v.name)});MP=RV.filter(function(v){return MAL.test(v.name)});
- if(!FP.length)FP=RV.filter(function(v,i){return i%2===0});if(!MP.length)MP=RV.filter(function(v,i){return i%2===1});
- if(!FP.length)FP=RV.slice();if(!MP.length)MP=RV.slice();
- header();if($('#vnote'))vNote();if($('#modal .vc'))refreshVoiceCards();if($('#diagBox'))renderDiag()}
+if(AND){
+try{var st=JSON.parse(AND.ttsStatus()||'{}');TTS={ready:!!st.ready,ru:!!st.ru,engine:st.engine||'',engines:st.engines||[],voices:st.voices||0,err:st.err||'',known:true}}catch(e){}
+var a=[];try{a=JSON.parse(AND.voices()||'[]')}catch(e){}
+RV=a.map(function(v){return{name:v.name,lang:v.lang,quality:v.quality||400,localService:v.local!==false}})}
+else if(SY){RV=SY.getVoices().filter(function(v){return v.lang&&/^ru/i.test(v.lang)}).map(function(v){return{name:v.name,lang:v.lang,quality:/natural|neural|online|premium|google/i.test(v.name)?500:300,localService:v.localService}});
+TTS={ready:RV.length>0,ru:RV.length>0,engine:'Браузер',engines:[],voices:RV.length,err:'',known:true}}
+NAT=RV.filter(function(v){return v.quality>=400}).length;
+var FEM=/female|женск|milena|irina|katya|alyona|tatyana|svetlana|olga|daria|f\d|woman/i,MAL=/male|мужск|pavel|dmitry|yuri|maxim|artem|ivan|m\d|man/i;
+FP=RV.filter(function(v){return FEM.test(v.name)});MP=RV.filter(function(v){return MAL.test(v.name)});
+if(!FP.length)FP=RV.filter(function(v,i){return i%2===0});if(!MP.length)MP=RV.filter(function(v,i){return i%2===1});
+if(!FP.length)FP=RV.slice();if(!MP.length)MP=RV.slice();
+header();if($('#vnote'))vNote();if($('#modal .vc'))refreshVoiceCards();if($('#diagBox'))renderDiag()}
 if(SY){loadVoices();SY.onvoiceschanged=loadVoices}
 setTimeout(loadVoices,500);setTimeout(loadVoices,1600);setTimeout(loadVoices,3500);
 window.__ckTtsStatus=function(){loadVoices();maybeFallback()};
 window.__ckTtsReady=function(){loadVoices();maybeFallback()};
 function backend(){if(S.vmode==='synth')return 'synth';
- if(AND)return (TTS.ready&&TTS.ru)?'native':'synth';
- if(SY&&RV.length)return 'web';return 'synth'}
+if(AND)return (TTS.ready&&TTS.ru)?'native':'synth';
+if(SY&&RV.length)return 'web';return 'synth'}
 function maybeFallback(){if(!AND)return;
- if(backend()==='synth'&&S.vmode==='auto'&&!S.fallbackTold){S.fallbackTold=1;save();toast('Системного русского голоса нет — включаю встроенный')}}
+if(backend()==='synth'&&S.vmode==='auto'&&!S.fallbackTold){S.fallbackTold=1;save();toast('Системного русского голоса нет — включаю встроенный')}}
 function persona(){return VP.filter(function(v){return v.id===S.vid})[0]||VP[0]}
 function vFor(p){var m=S.vox.map[p.id];if(m&&m!=='auto'){var v=RV.filter(function(x){return x.name===m})[0];if(v)return v}
- var pool=p.s==='f'?FP:MP;return pool.length?pool[p.i%pool.length]:(RV.length?RV[p.i%RV.length]:null)}
+var pool=p.s==='f'?FP:MP;return pool.length?pool[p.i%pool.length]:(RV.length?RV[p.i%RV.length]:null)}
 function vLabel(p){if(backend()==='synth')return 'встроенный синтез';var v=vFor(p);return v?v.name.replace(/ru-ru-x-|ru-RU-|Microsoft |Google /gi,'').slice(0,26):(TTS.engine||'системный движок')}
-var EMPH=/мат|шах|ферз|ладь|слон|конь|пешк|корол|звёзд|ура|молодец|умница|важно|фокус|вилка|задач|побед|автоигр/i;
+var EMPH=/мат|шах|ферз|ладь|слон|конь|пешк|корол|звёзд|ура|молодец|умница|важно|фокус|вилка|задач|побед|автоигр|сери/i;
 var INTERJ=/^(ура|ой|ух ты|и-го-го|чух-чух|вжух|прыг-скок|топ-топ|дзинь|привет|здравствуй)/i;
 function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h}
 function jit(s,a){var x=Math.sin(s*12.9898)*43758.5453;return((x-Math.floor(x))*2-1)*a}
@@ -521,35 +529,35 @@ function hush(){spToken++;if(spTimer){clearTimeout(spTimer);spTimer=null}pending
 if(AND)try{AND.stop()}catch(e){}else if(SY)try{SY.cancel()}catch(e){}
 SYN.stop();if(curBub){curBub.classList.remove('spk');curBub=null}}
 function say(text,bub,p,force){
- if(!S.voice||!text)return;
- var per=p||persona(),parts=prosody(text,per),token=++spToken,mode=force||backend();
- if(spTimer){clearTimeout(spTimer);spTimer=null}pending={};
- if(curBub)curBub.classList.remove('spk');curBub=bub||null;
- var i=0,next=function(){
-  if(token!==spToken)return;
-  if(i>=parts.length){if(curBub){curBub.classList.remove('spk');curBub=null}return}
-  var q=parts[i++];if(curBub)curBub.classList.add('spk');
-  var after=function(){if(token!==spToken)return;spTimer=setTimeout(next,q.gap)};
-  if(mode==='native'){
-   var id=++ttsId,fired=0;
-   var fin=function(ok){if(fired||token!==spToken)return;fired=1;delete pending[id];delete pending['f'+id];
-    if(!ok){TTS.ru=false;header();if(!S.fallbackTold){S.fallbackTold=1;save();toast('Движок не ответил — говорю встроенным голосом')}say(text,bub,per,'synth');return}
-    after()};
-   pending[id]=function(){fin(true)};pending['f'+id]=function(){fin(false)};
-   setTimeout(function(){fin(false)},4000+q.t.length*140);
-   try{AND.speak(id,q.t,q.rate,q.pitch,cl(q.vol*(S.vox.vol/100),0,1),(vFor(per)||{}).name||'')}catch(e){fin(false)}
-   return}
-  if(mode==='web'){
-   var u=new SpeechSynthesisUtterance(q.t);u.lang='ru-RU';
-   var vv=vFor(per),nv=SY.getVoices().filter(function(x){return x.name===(vv||{}).name})[0];if(nv)u.voice=nv;
-   u.rate=q.rate;u.pitch=q.pitch;u.volume=cl(q.vol*(S.vox.vol/100),0,1);
-   u.onend=after;u.onerror=after;try{SY.speak(u)}catch(e){after()}
-   return}
-  SYN.say(q.t,{rate:q.rate,f0:per.f0*(q.pitch/per.p)*(1+S.vox.timbre/100),vol:q.vol*(S.vox.vol/100)},after)};
- if(mode==='native'){try{AND.stop()}catch(e){}}
- if(mode==='web'){try{SY.cancel()}catch(e){}}
- if(mode==='synth'){audio();if(AC&&AC.state==='suspended')AC.resume()}
- next()}
+if(!S.voice||!text)return;
+var per=p||persona(),parts=prosody(text,per),token=++spToken,mode=force||backend();
+if(spTimer){clearTimeout(spTimer);spTimer=null}pending={};
+if(curBub)curBub.classList.remove('spk');curBub=bub||null;
+var i=0,next=function(){
+if(token!==spToken)return;
+if(i>=parts.length){if(curBub){curBub.classList.remove('spk');curBub=null}return}
+var q=parts[i++];if(curBub)curBub.classList.add('spk');
+var after=function(){if(token!==spToken)return;spTimer=setTimeout(next,q.gap)};
+if(mode==='native'){
+var id=++ttsId,fired=0;
+var fin=function(ok){if(fired||token!==spToken)return;fired=1;delete pending[id];delete pending['f'+id];
+if(!ok){TTS.ru=false;header();if(!S.fallbackTold){S.fallbackTold=1;save();toast('Движок не ответил — говорю встроенным голосом')}say(text,bub,per,'synth');return}
+after()};
+pending[id]=function(){fin(true)};pending['f'+id]=function(){fin(false)};
+setTimeout(function(){fin(false)},4000+q.t.length*140);
+try{AND.speak(id,q.t,q.rate,q.pitch,cl(q.vol*(S.vox.vol/100),0,1),(vFor(per)||{}).name||'')}catch(e){fin(false)}
+return}
+if(mode==='web'){
+var u=new SpeechSynthesisUtterance(q.t);u.lang='ru-RU';
+var vv=vFor(per),nv=SY.getVoices().filter(function(x){return x.name===(vv||{}).name})[0];if(nv)u.voice=nv;
+u.rate=q.rate;u.pitch=q.pitch;u.volume=cl(q.vol*(S.vox.vol/100),0,1);
+u.onend=after;u.onerror=after;try{SY.speak(u)}catch(e){after()}
+return}
+SYN.say(q.t,{rate:q.rate,f0:per.f0*(q.pitch/per.p)*(1+S.vox.timbre/100),vol:q.vol*(S.vox.vol/100)},after)};
+if(mode==='native'){try{AND.stop()}catch(e){}}
+if(mode==='web'){try{SY.cancel()}catch(e){}}
+if(mode==='synth'){audio();if(AC&&AC.state==='suspended')AC.resume()}
+next()}
 window.__ckTtsDone=function(id){var f=pending[id];if(f)f()};
 window.__ckTtsFail=function(id,why){TTS.err=why||'fail';var f=pending['f'+id];if(f)f()};
 if(!VP.some(function(v){return v.id===S.vid}))S.vid='f1';
@@ -684,16 +692,20 @@ function medals(){return[{id:'l1',e:'🎓',t:'Первый урок',d:'Прой
 {id:'l7',e:'📚',t:'Все уроки',d:'7 уроков',ok:lessonsDone()>=7,p:lessonsDone()+'/7'},
 {id:'dip',e:'📜',t:'Диплом',d:'Большой турнир',ok:!!S.diploma},
 {id:'p1',e:'🧩',t:'Первая задача',d:'Реши задачу',ok:S.puzSolved>0},
-{id:'p5',e:'🔍',t:'5 задач',d:'Реши 5',ok:S.puzSolved>=5,p:Math.min(S.puzSolved,5)+'/5'},
-{id:'p10',e:'🧠',t:'Все 10 задач',d:'Весь набор',ok:S.puzSolved>=10,p:S.puzSolved+'/10'},
-{id:'p3',e:'💎',t:'Задачи на 3★',d:'Все без ошибок',ok:S.puzSolved>=10&&puzStars()>=30,p:puzStars()+'/30'},
+{id:'p8',e:'🔍',t:'8 задач',d:'Реши 8',ok:S.puzSolved>=8,p:Math.min(S.puzSolved,8)+'/8'},
+{id:'p15',e:'🧠',t:'Все 15 задач',d:'Весь набор',ok:S.puzSolved>=15,p:S.puzSolved+'/15'},
+{id:'p45',e:'💎',t:'Задачи на 3★',d:'45 звёзд',ok:puzStars()>=45,p:puzStars()+'/45'},
+{id:'g1',e:'♾️',t:'Тренировка',d:'Реши генератор',ok:S.gen.n>0},
+{id:'g25',e:'🏋️',t:'25 тренировок',d:'Реши 25',ok:S.gen.n>=25,p:Math.min(S.gen.n,25)+'/25'},
+{id:'g100',e:'🚀',t:'100 тренировок',d:'Реши 100',ok:S.gen.n>=100,p:Math.min(S.gen.n,100)+'/100'},
+{id:'gs10',e:'🔥',t:'Серия 10',d:'10 подряд',ok:S.gen.best>=10,p:Math.min(S.gen.best,10)+'/10'},
 {id:'w1',e:'⚔️',t:'Первая победа',d:'Обыграй бота',ok:S.wins>0},
-{id:'hard',e:'👑',t:'Гроза Фроси',d:'Победи сильного',ok:S.log.some(function(x){return x.res==='win'&&x.lvl===3})},
+{id:'hard',e:'👑',t:'Гроза Фроси',d:'Победи сильного',ok:S.log.some(function(x){return x.res==='win'&&x.lvl===3&&x.opp==='bot'})},
 {id:'st3',e:'🔥',t:'Серия из 3',d:'3 подряд',ok:S.bstreak>=3,p:Math.min(S.bstreak,3)+'/3'},
 {id:'r12',e:'🥉',t:'Рейтинг 1200',d:'Дорасти',ok:S.best>=1200,p:Math.min(S.best,1200)+'/1200'},
 {id:'r15',e:'🥈',t:'Рейтинг 1500',d:'Дорасти',ok:S.best>=1500,p:Math.min(S.best,1500)+'/1500'},
 {id:'r18',e:'🥇',t:'Рейтинг 1800',d:'Дорасти',ok:S.best>=1800,p:Math.min(S.best,1800)+'/1800'},
-{id:'g10',e:'🏟',t:'10 партий',d:'Сыграй 10',ok:S.games>=10,p:Math.min(S.games,10)+'/10'},
+{id:'g10p',e:'🏟',t:'10 партий',d:'Сыграй 10',ok:S.games>=10,p:Math.min(S.games,10)+'/10'},
 {id:'s21',e:'⭐',t:'Звездопад',d:'21 звезда',ok:totStars()>=21,p:Math.min(totStars(),21)+'/21'}]}
 function checkMedals(){var got=medals().filter(function(x){return x.ok}).map(function(x){return x.id}),fresh=got.filter(function(i){return S.seen.indexOf(i)<0});
 if(fresh.length){S.seen=got;save();var a=medals().filter(function(x){return x.id===fresh[0]})[0];
@@ -736,26 +748,173 @@ q:[{k:'go',q:'Сделай королевский шажок к звёздочк
 in:'Все уроки позади! Теперь Большой турнир! Ответь на вопросы — и получишь диплом Юного шахматиста!',
 ch:'Я знаю всех фигурок — я юный шахматист!',
 q:[{k:'pick',style:'pc',q:'Кто прыгает буквой Г?',o:['bishop','rook','knight'],a:2,h:'Ноги-пружинки!'},{k:'go',q:'Довези Робика до звёздочки!',pc:'R',start:'a1',target:'a8',h:'Прямо вверх по краю!'},{k:'go',q:'А теперь Соня! Вжух к звёздочке!',pc:'B',start:'f1',target:'a6',h:'Длинная горка влево-вверх!'},{k:'pick',style:'pc',q:'Кто ходит только вперёд и мечтает превратиться?',o:['pawn','queen','king'],a:0,h:'Маленький храбрец!'}]}];
-var PUZ=[{id:1,lvl:1,t:'Мат по задней линии',fen:'6k1/5ppp/8/8/8/8/8/R5K1 w',goal:'mate',task:'Белые ходят. Поставь мат в один ход ладьёй!',hint:'Король чёрных заперт своими пешками. Отправь ладью на восьмую линию!',why:'Ладья a8 бьёт по всей восьмой линии, а пешки f7, g7, h7 не дают королю убежать. Мат!'},
-{id:2,lvl:1,t:'Ферзь и король',fen:'k7/8/1K6/8/8/8/8/2Q5 w',goal:'mate',task:'Белые ходят. Ферзь и король вместе дают мат!',hint:'Подведи ферзя на восьмую линию — король белых уже отнял клеточки.',why:'Ферзь c8 отнял восьмую линию, король b6 держит a7 и b7. Мат!'},
-{id:3,lvl:1,t:'Ладья и король у края',fen:'7k/8/7K/8/8/8/8/6R1 w',goal:'mate',task:'Белые ходят. Мат в один ход!',hint:'Ладья на g8, а белый король охраняет h7 и g7.',why:'Ладья g8 даёт шах, король h6 отнял h7 и g7. Классический мат у края!'},
-{id:4,lvl:1,t:'Бесплатная ладья',fen:'4k3/8/8/3r4/8/8/8/3Q2K1 w',goal:'win',target:'d5',task:'Белые ходят. Съешь незащищённую ладью!',hint:'Чёрная ладья стоит одна — ферзь может её забрать.',why:'Ферзь забирает ладью, и никто не может его побить. Пять очков даром!'},
-{id:5,lvl:2,t:'Вилка: король и ферзь',fen:'q3k3/8/4N3/8/8/8/8/6K1 w',goal:'fork',target:'a8',task:'Белые ходят. Напади конём сразу на короля и ферзя!',hint:'Ищи клетку, откуда конь видит и e8, и a8.',why:'Конь c7 шахует короля и нападает на ферзя a8. Король уйдёт — ферзь твой!'},
-{id:6,lvl:2,t:'Мат издалека',fen:'7k/8/6K1/8/8/8/8/Q7 w',goal:'mate',task:'Белые ходят. Мат в один ход издалека!',hint:'Ферзю не нужно подходить вплотную — хватит линии.',why:'Ферзь a8 бьёт по восьмой линии, король g6 держит g7 и h7. Мат издалека!'},
-{id:7,lvl:2,t:'Спасай короля',fen:'k5q1/8/8/8/8/8/8/6K1 w',goal:'escape',task:'Белые ходят. Шах! Уведи короля в безопасность.',hint:'Король может шагнуть в сторону — где ферзь его не достаёт.',why:'На шах нужно ответить: уйти, закрыться или побить. Здесь король отходит вбок.'},
-{id:8,lvl:3,t:'Слон против ферзя',fen:'4k3/6q1/8/8/8/8/1B6/6K1 w',goal:'win',target:'g7',task:'Белые ходят. Выиграй ферзя одним ходом!',hint:'У слона длинная горка. Кто стоит на её конце?',why:'Слон b2 катится по горке до g7 и забирает ферзя. Девять очков!'},
-{id:9,lvl:3,t:'Мат в углу',fen:'7k/6p1/8/6N1/2B5/8/8/3Q2K1 w',goal:'mate',task:'Белые ходят. Мат в один ход! Помогают слон и конь.',hint:'Ферзю нужна линия рядом с королём. Кто прикрыл g8?',why:'Ферзь h5 шахует по линии h, слон c4 держит g8, конь g5 — h7, а g7 своя пешка. Мат!'},
-{id:10,lvl:3,t:'Конь-разбойник',fen:'r3k3/8/8/1N6/8/8/8/6K1 w',goal:'fork',target:'a8',task:'Белые ходят. Прыгни конём на короля и ладью сразу!',hint:'Ищи клетку, с которой конь видит e8 и a8.',why:'Конь c7 шахует короля e8 и нападает на ладью a8. Ладья достаётся тебе!'}];
-var LVL=[{n:'Уровень 1 — Разминка',d:'Мат в один ход и взятия',need:0},{n:'Уровень 2 — Смекалка',d:'Вилки и спасение от шаха',need:2},{n:'Уровень 3 — Мастер',d:'Дальние удары и мат в углу',need:5}];
+/* ===== 15 НОВЫХ ЗАДАЧ ===== */
+var PUZ=[
+{id:1,lvl:1,t:'Ферзь по восьмой',fen:'6k1/5ppp/8/8/8/8/8/Q5K1 w',goal:'mate',
+task:'Белые ходят. Поставь мат ферзём в один ход!',hint:'Король чёрных заперт своими пешками. Отправь ферзя на восьмую линию.',
+why:'Ферзь a8 отнимает всю восьмую линию, а пешки f7, g7 и h7 не дают королю убежать. Мат!'},
+{id:2,lvl:1,t:'Ладья и король',fen:'7k/8/7K/8/8/8/8/1R6 w',goal:'mate',
+task:'Белые ходят. Мат ладьёй в один ход!',hint:'Белый король уже держит h7 и g7. Ладье нужна восьмая линия.',
+why:'Ладья b8 даёт шах по восьмой линии, а король h6 отнял h7 и g7. Мат у края!'},
+{id:3,lvl:1,t:'Бесплатная ладья',fen:'4k3/8/8/8/1r6/8/8/1Q4K1 w',goal:'win',target:'b4',
+task:'Белые ходят. Забери незащищённую ладью!',hint:'Ладья стоит одна на столбике ферзя — её никто не защищает.',
+why:'Ферзь забирает ладью, и побить его некому. Целых пять очков даром!'},
+{id:4,lvl:1,t:'Пешка-хищница',fen:'k7/8/8/8/3n4/4P3/8/7K w',goal:'win',target:'d4',
+task:'Белые ходят. Пешка может скушать коня!',hint:'Пешка кушает по диагонали — вбок и вперёд.',
+why:'Пешка e3 забирает коня d4. Пешка бьёт по диагонали, а ходит прямо — вот её секрет!'},
+{id:5,lvl:1,t:'Ладья по восьмой',fen:'6k1/5ppp/8/8/8/8/8/3R2K1 w',goal:'mate',
+task:'Белые ходят. Мат ладьёй в один ход!',hint:'Свои же пешки мешают королю. Восьмая линия свободна.',
+why:'Ладья d8 бьёт по всей восьмой линии, а пешки f7, g7, h7 закрыли королю выход. Мат!'},
+{id:6,lvl:2,t:'Вилка на короля и ладью',fen:'3k3r/8/3N4/8/8/8/8/6K1 w',goal:'fork',target:'h8',
+task:'Белые ходят. Прыгни конём так, чтобы напасть на короля и ладью сразу!',hint:'Ищи клетку, с которой конь видит и d8, и h8.',
+why:'Конь f7 шахует короля d8 и нападает на ладью h8. Король уйдёт — ладья твоя!'},
+{id:7,lvl:2,t:'Слон против ферзя',fen:'2k5/8/8/4q3/8/8/8/B5K1 w',goal:'win',target:'e5',
+task:'Белые ходят. Выиграй ферзя одним ходом!',hint:'У слона длинная горка. Кто стоит на её конце?',
+why:'Слон a1 катится по горке a1-b2-c3-d4-e5 и забирает ферзя. Девять очков!'},
+{id:8,lvl:2,t:'Спасай короля',fen:'2k5/8/8/8/8/8/8/r5K1 w',goal:'escape',
+task:'Белые ходят. Шах! Уведи короля в безопасность.',hint:'Ладья бьёт по всей первой линии. Шагни на вторую.',
+why:'На шах надо ответить: уйти, закрыться или побить. Здесь король просто отходит на вторую линию.'},
+{id:9,lvl:2,t:'Ферзь и король у края',fen:'7k/8/6K1/8/8/8/Q7/8 w',goal:'mate',
+task:'Белые ходят. Мат в один ход!',hint:'Король g6 держит g7 и h7. Ферзю хватит восьмой линии.',
+why:'Ферзь a8 шахует по восьмой линии, а король g6 отнял g7 и h7. Мат!'},
+{id:10,lvl:2,t:'Мат двумя ладьями',fen:'k7/7R/8/8/8/8/6R1/7K w',goal:'mate',
+task:'Белые ходят. Мат двумя ладьями!',hint:'Одна ладья уже отняла седьмую линию. Второй нужна восьмая — подальше от короля.',
+why:'Ладья h7 держит седьмую линию, ладья g8 шахует по восьмой. Королю некуда идти — мат!'},
+{id:11,lvl:3,t:'Спёртый мат конём',fen:'6rk/6pp/8/6N1/8/8/8/6K1 w',goal:'mate',
+task:'Белые ходят. Мат одним конём! Короля душат свои же фигуры.',hint:'Королю некуда идти: свои фигуры вокруг. Конь должен прыгнуть вплотную.',
+why:'Конь f7 шахует короля h8, а ладья g8 и пешки g7, h7 закрыли все выходы. Это спёртый мат!'},
+{id:12,lvl:3,t:'Вилка на короля и ферзя',fen:'q3k3/8/8/3N4/8/8/8/6K1 w',goal:'fork',target:'a8',
+task:'Белые ходят. Напади конём сразу на короля и ферзя!',hint:'Ищи клетку, откуда конь видит и e8, и a8.',
+why:'Конь c7 шахует короля e8 и нападает на ферзя a8. Король обязан уйти — ферзь достаётся тебе!'},
+{id:13,lvl:3,t:'Ферзь вплотную',fen:'7k/Q7/6K1/8/8/8/8/8 w',goal:'mate',
+task:'Белые ходят. Мат ферзём рядом с королём!',hint:'Ферзь может встать вплотную, если его защищает король.',
+why:'Ферзь g7 шахует короля h8 и защищён королём g6 — побить его нельзя. Все клетки отняты. Мат!'},
+{id:14,lvl:3,t:'Вилка слоном',fen:'r3k3/8/8/3B4/8/8/8/6K1 w',goal:'fork',target:'a8',
+task:'Белые ходят. Напади слоном на короля и ладью одновременно!',hint:'Одна горка может задеть сразу две фигуры.',
+why:'Слон c6 шахует короля e8 и по другой горке нападает на ладью a8. Двойной удар!'},
+{id:15,lvl:3,t:'Мат в углу',fen:'7k/6p1/8/8/2B5/8/3Q4/6K1 w',goal:'mate',
+task:'Белые ходят. Мат в один ход! Помогает слон.',hint:'Ферзю нужна линия рядом с королём, а слон уже прикрыл g8.',
+why:'Ферзь h6 шахует по линии h, слон c4 держит g8, пешка g7 своя. Королю некуда бежать — мат!'}];
+var LVL=[{n:'Уровень 1 — Разминка',d:'Мат в один ход и бесплатные фигуры',need:0},
+{n:'Уровень 2 — Смекалка',d:'Вилки, мат с поддержкой, спасение от шаха',need:3},
+{n:'Уровень 3 — Мастер',d:'Спёртый мат и дальние двойные удары',need:7}];
 function goalOK(s,m,p){var u=make(s,m),ok=0;
 if(p.goal==='mate'){var st=status(s);ok=st.over&&st.type==='mate'}
 else if(p.goal==='win')ok=m.to===unq(p.target)&&!!u.cap&&!att(s,m.to,oth(col(u.p)));
-else if(p.goal==='escape')ok=!inChk(s,s.turn);else if(p.goal==='fork')ok=inChk(s,s.turn)&&att(s,unq(p.target),col(u.p));
+else if(p.goal==='escape')ok=!inChk(s,s.turn);
+else if(p.goal==='fork')ok=inChk(s,s.turn)&&att(s,unq(p.target),col(u.p));
 unmake(s,m,u);return ok}
 function solutions(p){var s=fen(p.fen);return legal(s,s.turn).filter(function(m){return goalOK(s,m,p)})}
+/* ===== БЕСКОНЕЧНЫЙ ГЕНЕРАТОР ===== */
+function mapToFen(map){var b=new Array(64).fill(null),k;
+for(k in map){if(map[k])b[unq(k)]=map[k]}
+var rows=[];for(var r=0;r<8;r++){var s='',e=0;for(var c=0;c<8;c++){var p=b[r*8+c];if(!p)e++;else{if(e){s+=e;e=0}s+=p}}if(e)s+=e;rows.push(s)}
+return rows.join('/')+' w'}
+function legalPos(s){var wk=kIdx(s,'w'),bk=kIdx(s,'b');
+if(wk<0||bk<0)return false;
+if(Math.abs(ROW(wk)-ROW(bk))<=1&&Math.abs(COL(wk)-COL(bk))<=1)return false;
+if(inChk(s,'b'))return false;
+return true}
+function kOff(T,i){var o=ND[i];return IX(ROW(T)+o[0],COL(T)+o[1])}
+function kOk(T,i){var o=ND[i];return OK(ROW(T)+o[0],COL(T)+o[1])}
+var GEN=[
+function gQ(){var c=1+ri(6),f;var tries=0;
+do{f=ri(8);tries++}while((Math.abs(f-c)<2||Math.abs(f-c)===4)&&tries<40);
+if(Math.abs(f-c)<2||Math.abs(f-c)===4)return null;
+var m={};m[sq(IX(0,c))]='k';m[sq(IX(2,c))]='K';m[sq(IX(4,f))]='Q';
+return{map:m,goal:'mate',t:'Мат ферзём у края',task:'Белые ходят. Поставь мат ферзём в один ход!',
+hint:'Король чёрных прижат к краю. Ферзю нужна восьмая линия, а белый король уже держит седьмую.',
+why:'Ферзь отнял всю восьмую линию, белый король держит клетки на седьмой. Королю некуда идти — мат!',lvl:1}},
+function gR(){var c=1+ri(6),f,g,tries=0;
+do{f=ri(8);tries++}while(Math.abs(f-c)<2&&tries<40);
+if(Math.abs(f-c)<2)return null;
+do{g=ri(8)}while(g===f);
+var m={};m[sq(IX(0,c))]='k';m[sq(IX(1,c-1))]='p';m[sq(IX(1,c))]='p';m[sq(IX(1,c+1))]='p';
+m[sq(IX(7,f))]='R';m[sq(IX(6,g))]='K';
+return{map:m,goal:'mate',t:'Мат по задней линии',task:'Белые ходят. Мат ладьёй в один ход!',
+hint:'Свои пешки заперли короля. Отправь ладью на восьмую линию.',
+why:'Ладья бьёт по восьмой линии, а свои же пешки закрыли королю выход. Классический мат по задней линии!',lvl:1}},
+function gFree(){var ct=ri(8),rt=2+ri(4),ck,tries=0;
+do{ck=ri(8);tries++}while(Math.abs(ck-ct)<3&&tries<40);
+if(Math.abs(ck-ct)<3)return null;
+var kg;do{kg=ri(8)}while(kg===ct);
+var piece=pick(['r','n','b']);
+var m={};m[sq(IX(0,ck))]='k';m[sq(IX(rt,ct))]=piece;m[sq(IX(7,ct))]='Q';m[sq(IX(7,kg))]='K';
+var nm2={r:'ладью',n:'коня',b:'слона'}[piece];
+return{map:m,goal:'win',target:sq(IX(rt,ct)),t:'Бесплатная фигура',task:'Белые ходят. Забери незащищённую фигуру!',
+hint:'Фигура стоит одна на линии ферзя — её никто не защищает.',
+why:'Ферзь забирает '+nm2+', и побить его некому. Бесплатная фигура — это очки даром!',lvl:1}},
+function gRK(){var c=1+ri(6),f,tries=0;
+do{f=ri(8);tries++}while(Math.abs(f-c)<2&&tries<40);
+if(Math.abs(f-c)<2)return null;
+var m={};m[sq(IX(0,c))]='k';m[sq(IX(2,c))]='K';m[sq(IX(5,f))]='R';
+return{map:m,goal:'mate',t:'Мат ладьёй с королём',task:'Белые ходят. Мат ладьёй в один ход!',
+hint:'Белый король держит седьмую линию. Ладье нужна восьмая — подальше от короля.',
+why:'Ладья шахует по восьмой линии, а белый король отнял все клетки на седьмой. Мат!',lvl:2}},
+function gFork(pr){var T,tries=0,o;
+for(tries=0;tries<80;tries++){
+T=IX(1+ri(6),1+ri(6));
+o=shuf([0,1,2,3,4,5,6,7]);
+var a=-1,b=-1,c=-1,i;
+for(i=0;i<8;i++){if(kOk(T,o[i])){if(a<0)a=o[i];else if(b<0)b=o[i];else if(c<0){c=o[i];break}}}
+if(c<0)continue;
+var m={};m[sq(kOff(T,a))]='k';m[sq(kOff(T,b))]=pr;m[sq(kOff(T,c))]='N';
+var kg=IX(7,ri(2)?0:7);if(m[sq(kg)])continue;m[sq(kg)]='K';
+var nm2=pr==='q'?'ферзя':'ладью';
+return{map:m,goal:'fork',target:sq(kOff(T,b)),t:'Вилка конём',task:'Белые ходят. Напади конём на короля и '+nm2+' сразу!',
+hint:'Конь умеет бить две фигуры одним прыжком. Ищи клетку между ними.',
+why:'Конь шахует короля и одновременно нападает на '+nm2+'. Король обязан уйти — фигура твоя!',lvl:pr==='q'?3:2}}
+return null},
+function gEsc(){var kg=1+ri(6),rr=ri(5),ck,tries=0;
+do{ck=ri(8);tries++}while((Math.abs(ck-kg)<3||ck===kg)&&tries<40);
+if(Math.abs(ck-kg)<3)return null;
+var m={};m[sq(IX(7,kg))]='K';m[sq(IX(rr,kg))]='r';m[sq(IX(0,ck))]='k';
+return{map:m,goal:'escape',t:'Уйди от шаха',task:'Белые ходят. Шах! Уведи короля в безопасность.',
+hint:'Ладья бьёт по всему столбику. Шагни в сторону.',
+why:'На шах нужно ответить сразу. Король отходит в сторону — и шаха больше нет!',lvl:2}},
+function gBish(){var T,tries=0;
+for(tries=0;tries<80;tries++){
+T=IX(2+ri(4),2+ri(4));
+var d=pick(BD),len=2+ri(3);
+var br=ROW(T)+d[0]*len,bc=COL(T)+d[1]*len;
+if(!OK(br,bc))continue;
+var ck=ri(8);if(Math.abs(ck-COL(T))<3)continue;
+var m={};m[sq(IX(0,ck))]='k';m[sq(T)]='q';m[sq(IX(br,bc))]='B';
+var kg=IX(7,COL(T)===7?0:7);if(m[sq(kg)])continue;m[sq(kg)]='K';
+return{map:m,goal:'win',target:sq(T),t:'Слон против ферзя',task:'Белые ходят. Выиграй ферзя одним ходом!',
+hint:'У слона длинная горка. Посмотри, кто стоит на её конце.',
+why:'Слон катится по горке и забирает ферзя. Девять очков за один ход!',lvl:3}}
+return null},
+function gSmother(){var side=ri(2),m={},ns;
+if(side===0){m['h8']='k';m['g8']='r';m['g7']='p';m['h7']='p';ns=pick(['g5','e5','h6','d6']);m[ns]='N';m['g1']='K'}
+else{m['a8']='k';m['b8']='r';m['b7']='p';m['a7']='p';ns=pick(['b5','a6','e6','d5']);m[ns]='N';m['b1']='K'}
+return{map:m,goal:'mate',t:'Спёртый мат',task:'Белые ходят. Мат одним конём! Короля душат свои фигуры.',
+hint:'Королю некуда идти — вокруг свои же. Конь должен прыгнуть вплотную.',
+why:'Конь шахует короля, а свои фигуры закрыли ему все выходы. Это спёртый мат — самый красивый!',lvl:3}}];
+function genPuzzle(lvl){
+var pool=lvl===1?[0,1,2]:lvl===2?[3,4,5]:[6,7,4];
+var order=shuf(pool),a,i,j;
+for(a=0;a<order.length;a++){
+ for(j=0;j<40;j++){
+  var gi=order[a],raw;
+  try{raw=gi===4?GEN[4](lvl===3?'q':'r'):GEN[gi]()}catch(e){raw=null}
+  if(!raw)continue;
+  var fenStr;try{fenStr=mapToFen(raw.map)}catch(e){continue}
+  var s;try{s=fen(fenStr)}catch(e){continue}
+  if(!legalPos(s))continue;
+  var p={id:'g'+Date.now()+'_'+ri(9999),lvl:lvl,t:raw.t,fen:fenStr,goal:raw.goal,target:raw.target,
+   task:raw.task,hint:raw.hint,why:raw.why,gen:true};
+  var sol=solutions(p);
+  if(!sol.length)continue;
+  p.sol=sol[0];
+  return p}}
+var fb=PUZ.filter(function(x){return x.lvl===lvl});
+var f=pick(fb.length?fb:PUZ);
+return{id:f.id,lvl:f.lvl,t:f.t,fen:f.fen,goal:f.goal,target:f.target,task:f.task,hint:f.hint,why:f.why,gen:true,fallback:true}}
+/* ===== UI ===== */
 function show(n){T.clear();hush();screen=n;document.body.dataset.screen=n;scrollTo(0,0);header()}
 function header(){$('#hSt').textContent=totStars();$('#hPz').textContent=S.puzSolved;$('#hRt').textContent=S.rating;
-$('#hAl').textContent=S.stick.length+(S.wins>0?1:0)+(S.puzSolved>=10?1:0);
+$('#hAl').textContent=S.stick.length+(S.wins>0?1:0)+(S.puzSolved>=15?1:0);
 var any=S.sfx||S.voice||S.music,s=$('#hSound');s.innerHTML=any?'🔊<span>Звук</span>':'🔇<span>Тихо</span>';s.classList.toggle('muted',!any);
 [['#aS',S.sfx,'Эффекты'],['#aV',S.voice,'Голос'],['#aM',S.music,'Музыка']].forEach(function(a){var e=$(a[0]);e.setAttribute('aria-pressed',a[1]?'true':'false');e.title=a[2]+': '+(a[1]?'вкл':'выкл')});
 var p=persona();$('#hVoice').innerHTML='🎙<span>'+esc(p.n)+'</span>';
@@ -798,27 +957,30 @@ if(m.castle){var rf=m.castle==='K'?m.from+3:m.from-4,rt=m.castle==='K'?m.from+1:
 layout();T.set(function(){V.lock=0;if(cb)cb()},420)}
 function rStart(){show('start');var sm=S.saved&&S.saved.hist&&S.saved.hist.length;
 $('#app').innerHTML='<div class="start st"><div class="lg">'+ART.crown()+'</div><h1>Шахматное<br>Королевство</h1>'+
-'<p class="sub">Уроки, 10 задач, партия с ботом или другом, автоигра, рейтинг и зал славы. Всё без интернета!</p>'+
+'<p class="sub">Уроки, 15 задач и бесконечная тренировка, партия с ботом или другом, автоигра, рейтинг и зал славы!</p>'+
 '<div class="drg">'+ART.dragon()+'</div><div><input id="ni" class="nf" maxlength="18" placeholder="Как тебя зовут?" value="'+esc(S.name)+'"><p class="nh" id="nh">'+(S.name?'Играет: '+esc(S.name)+' ✅':'Имя появится в партии и в зале славы')+'</p></div>'+
 '<div class="row">'+(S.name?'<button class="btn gr xl" id="go">Продолжить, '+esc(S.name)+'! ➜</button>':'<button class="btn xl" id="go">Начать приключение! 🚀</button>')+
 '<button class="btn go" id="gp">🧩 Задачи</button><button class="btn ca" id="gm">⚔️ Партия</button>'+
-(sm?'<button class="btn sk" id="gr">♟ Доиграть партию</button>':'')+(S.name?'<button class="btn gh" id="gh">🏛 Зал славы</button>':'')+'</div>'+
-'<div class="row"><button class="btn sk sm" id="vt">🎙 Проверить голос</button></div>'+
+'<button class="btn sk" id="gg">♾️ Тренировка</button>'+
+(sm?'<button class="btn gh" id="gr">♟ Доиграть партию</button>':'')+(S.name?'<button class="btn gh" id="gh">🏛 Зал славы</button>':'')+'</div>'+
+'<div class="row"><button class="btn gh sm" id="vt">🎙 Проверить голос</button></div>'+
 (S.name?'<button class="wipe" id="wipe">Начать заново с новым игроком</button>':'')+
-'<div class="feats"><span>🎓 7 уроков</span><span>🧩 10 задач</span><span>⚔️ Бот: 3 силы</span><span>🤖 Автоигра</span><span>🎙 встроенный голос</span><span class="off">🎵 музыка выключена</span></div>'+
+'<div class="feats"><span>🎓 7 уроков</span><span>🧩 15 задач</span><span>♾️ генератор</span><span>⚔️ Бот: 3 силы</span><span>🤖 Автоигра</span><span class="off">🎵 музыка выключена</span></div>'+
 '<div class="parade"><span>'+ART.rook()+'</span><span>'+ART.bishop()+'</span><span>'+ART.queen()+'</span><span>'+ART.knight()+'</span><span>'+ART.pawn()+'</span><span>'+ART.king()+'</span></div>'+
-'<p class="tip">🏠 — главный экран. 🎙 — голоса и диагностика. Прогресс сохраняется автоматически.</p></div>';
+'<p class="tip">🏠 — главный экран. 🎙 — голоса. Прогресс сохраняется автоматически.</p></div>';
 var ni=$('#ni'),nh=$('#nh');
 var live=function(){var v=nm(ni.value);if(v){S.name=v;save();header();nh.textContent='Играет: '+v+' ✅'}else nh.textContent='Имя появится в партии и в зале славы'};
 ni.oninput=live;ni.onblur=live;
 var ensure=function(){live();if(!S.name){S.name='Друг';save();header()}};
 $('#go').onclick=function(){audio();ensure();SFX.yay();justStarted=1;rMap();T.set(function(){say('Привет, '+S.name+'! Учись, решай задачи и побеждай!')},380)};
 ni.onkeydown=function(e){if(e.key==='Enter')$('#go').click()};
-$('#gp').onclick=function(){audio();ensure();SFX.open();rPuzzles()};$('#gm').onclick=function(){audio();ensure();SFX.open();rSetup()};
+$('#gp').onclick=function(){audio();ensure();SFX.open();rPuzzles()};
+$('#gm').onclick=function(){audio();ensure();SFX.open();rSetup()};
+$('#gg').onclick=function(){audio();ensure();SFX.open();startGen(S.genLvl)};
 $('#vt').onclick=function(){audio();ensure();voiceModal()};
 var gr=$('#gr');if(gr)gr.onclick=function(){audio();ensure();resume()};var gh=$('#gh');if(gh)gh.onclick=function(){audio();ensure();rHall()};
 var w=$('#wipe');if(w)w.onclick=function(){SFX.click();
-if(w.classList.contains('on')){clearTimeout(wipeT);var keep={sfx:S.sfx,voice:S.voice,music:0,slow:S.slow,vid:S.vid,vmode:S.vmode,vox:S.vox,autoSpeed:S.autoSpeed};S=Object.assign(clone(),keep);save();rStart();toast('Новое приключение!')}
+if(w.classList.contains('on')){clearTimeout(wipeT);var keep={sfx:S.sfx,voice:S.voice,music:0,slow:S.slow,vid:S.vid,vmode:S.vmode,vox:S.vox,autoSpeed:S.autoSpeed};S=Object.assign(clone(),keep);S.puzVer=3;save();rStart();toast('Новое приключение!')}
 else{w.classList.add('on');w.textContent='Точно стереть имя, звёзды и рейтинг? Нажми ещё раз!';wipeT=setTimeout(function(){if(document.body.contains(w)){w.classList.remove('on');w.textContent='Начать заново с новым игроком'}},3500)}}}
 var ND1=[[10,78],[27,60],[17,38],[38,24],[55,44],[68,22],[82,40],[91,70]],NM1=[[20,90],[74,80],[24,66],[76,52],[24,38],[76,25],[28,13],[78,6]],
 PD='M10 78Q18 72 27 60 30 48 17 38 12 26 38 24 50 26 55 44 60 34 68 22 76 24 82 40 88 52 91 70',PM='M20 90Q60 88 74 80 80 70 24 66 10 58 76 52 85 44 24 38 8 30 76 25 85 16 28 13 14 8 78 6';
@@ -828,14 +990,16 @@ var h='<div class="wrap center st"><div class="row" style="margin:0 0 6px"><butt
 LES.forEach(function(l,i){var x=ns[i][0],y=ns[i][1],lock=i+1>S.unlocked,e=S.stars[i]||0,cur=!lock&&i===S.unlocked-1&&!e,st='';
 for(var k=0;k<3;k++)st+=ART.star(k<e?0:1);
 h+='<button class="node'+(lock?' lock':'')+(e?' done':'')+(cur?' cur':'')+'" data-i="'+i+'" style="left:'+x+'%;top:'+y+'%;background:'+(i===7?'#FFF1C9':CH[l.c][1])+'">'+(i===7?ART.castle():ART[l.c]())+(lock?'<span class="lk">'+ART.lock()+'</span>':'')+(cur?'<span class="fl">Играй!</span>':'')+'<b>'+(i+1)+'. '+esc(l.node)+'</b><span class="ns">'+st+'</span></button>'});
-h+='</div><div class="bn a2"><span class="art">'+ART.star()+ART.mp('N')+'</span><span class="tx"><b>🧩 Шахматные задачи</b><small>10 задач, 3 уровня: мат в один ход, вилки, спасение от шаха.</small></span><button class="btn gr" id="bp">Решать ➜</button></div>'+
+h+='</div><div class="bn a3"><span class="art">'+ART.star()+ART.star()+'</span><span class="tx"><b>♾️ Бесконечная тренировка</b><small>Задачи не кончаются! Каждая позиция новая и проверена движком. Решено: '+S.gen.n+' • рекорд серии: '+S.gen.best+'</small></span><button class="btn go" id="bg">Тренироваться ➜</button></div>'+
+'<div class="bn a2"><span class="art">'+ART.star()+ART.mp('N')+'</span><span class="tx"><b>🧩 15 шахматных задач</b><small>Три уровня по пять задач: мат в один ход, вилки, спёртый мат, спасение от шаха.</small></span><button class="btn gr" id="bp">Решать ➜</button></div>'+
 '<div class="bn a1"><span class="art">'+ART.mp('K')+ART.mp('q')+'</span><span class="tx"><b>⚔️ Шахматная арена</b><small>Полные правила. Есть автоигра — смотри и учись.</small></span><button class="btn ca" id="bm">Играть ➜</button></div>'+
 '<div class="row"><button class="btn go" id="bh">🏛 Зал славы</button>'+(S.saved&&S.saved.hist&&S.saved.hist.length?'<button class="btn sk" id="br">♟ Доиграть</button>':'')+(S.diploma?'<button class="btn gh" id="bd">📜 Диплом</button>':'')+'</div></div>';
 $('#app').innerHTML=h;$('#mHome').onclick=goHome;
 $$('.node').forEach(function(n){n.onclick=function(){var i=+n.dataset.i;if(i+1>S.unlocked){SFX.no();n.classList.add('nope');T.set(function(){n.classList.remove('nope')},500);say('Этот урок ещё спит. Пройди предыдущий!');return}SFX.open();lesson(i)}});
+$('#bg').onclick=function(){SFX.click();startGen(S.genLvl)};
 $('#bp').onclick=function(){SFX.click();rPuzzles()};$('#bm').onclick=function(){SFX.click();rSetup()};$('#bh').onclick=function(){SFX.click();rHall()};
 var br=$('#br');if(br)br.onclick=resume;var bd=$('#bd');if(bd)bd.onclick=function(){rDiploma(0)};
-if(!justStarted)T.set(function(){say('Привет, '+me()+'! Выбирай урок, задачи или партию!')},380);justStarted=0}
+if(!justStarted)T.set(function(){say('Привет, '+me()+'! Выбирай урок, задачи, тренировку или партию!')},380);justStarted=0}
 function shell(i,ph){var n=['🎓 Учимся','⭐ Проверка','🏆 Награда'];
 return '<div class="wrap st"><div class="row" style="margin:0 0 10px"><button class="hb home" id="hMain">🏠</button><button class="hb" id="home">🗺</button>'+
 n.map(function(x,k){return '<span class="tag'+(k===ph?' g':k<ph?' b':'')+'">'+x+'</span>'}).join('')+'<button class="hb" id="again">↻</button></div>'+
@@ -899,7 +1063,7 @@ var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createEle
 function rDiploma(cel){show('diploma');var date=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
 var chars=['rook','bishop','queen','knight','pawn','king','dragon'].map(function(k){return ART[k]()}).join('');
 $('#app').innerHTML='<div class="st"><div class="cert"><div class="cr">'+ART.crown()+'</div><h1>ДИПЛОМ</h1><p style="font-family:var(--disp);color:var(--candyD)">Юного шахматиста</p><div class="dn">'+esc(me())+'</div>'+
-'<p>прошёл 7 уроков и Большой турнир,<br>собрал '+totStars()+' звёзд из 24 и решил '+S.puzSolved+' задач из 10!</p><div class="ch">'+chars+'</div><div class="dr"><span>'+date+'</span><span class="stamp">Клеткоград<br>Академия</span></div></div>'+
+'<p>прошёл 7 уроков и Большой турнир,<br>собрал '+totStars()+' звёзд из 24 и решил '+S.puzSolved+' задач из 15!</p><div class="ch">'+chars+'</div><div class="dr"><span>'+date+'</span><span class="stamp">Клеткоград<br>Академия</span></div></div>'+
 '<div class="row"><button class="btn go xl" id="dl">📜 Скачать диплом</button><button class="btn gh" id="hm">🗺 Карта</button><button class="btn gh" id="hh">🏠 Главная</button></div></div>';
 if(cel){SFX.win();storm();T.set(function(){say('Поздравляю, '+me()+'! Ты настоящий Юный шахматист!')},780)}else SFX.yay();
 $('#dl').onclick=function(){SFX.click();deliver('Diplom-'+me()+'.svg','image/svg+xml',diplomaSVG())};$('#hm').onclick=rMap;$('#hh').onclick=goHome}
@@ -908,45 +1072,78 @@ function diplomaSVG(){var inner=function(k){return ART[k]().replace(/<svg[^>]*>/
 return '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640"><rect width="900" height="640" fill="#FFF4DE"/><rect x="24" y="24" width="852" height="592" rx="18" fill="#FFFDF6" stroke="#FFB703" stroke-width="8"/><g transform="translate(400,55)">'+inner('crown')+'</g><text x="450" y="215" text-anchor="middle" font-family="Arial" font-size="56" letter-spacing="12" fill="#6D28D9">ДИПЛОМ</text><text x="450" y="255" text-anchor="middle" font-family="Arial" font-size="23" fill="#E23A6F">Юного шахматиста</text><text x="450" y="330" text-anchor="middle" font-family="Arial" font-size="50" fill="#B45309">'+esc(me())+'</text><text x="450" y="392" text-anchor="middle" font-family="Arial" font-size="18" fill="#7A6AA0">7 уроков, турнир, '+S.puzSolved+' задач, рейтинг '+S.rating+'</text>'+ch+'<text x="90" y="585" font-family="Arial" font-size="16" fill="#7A6AA0">'+new Date().toLocaleDateString('ru-RU')+'</text></svg>'}
 function rPuzzles(){show('puzzles');
 var h='<div class="wrap st"><div class="row" style="margin:0 0 8px"><button class="hb home" id="hMain">🏠</button><button class="hb" id="hm">🗺</button><h2 class="h2">🧩 Шахматные задачи</h2><button class="hb" id="hh">🏛</button></div>'+
-'<p class="sub center">Белые ходят и выигрывают за один ход. Без подсказок и ошибок — три звезды!</p>'+
-'<div class="stats" style="max-width:580px;margin:0 auto 6px"><div class="stat n"><b>'+S.puzSolved+'/10</b><span>решено</span></div><div class="stat g"><b>'+puzStars()+'/30</b><span>звёзд</span></div><div class="stat"><b>'+PUZ.filter(function(p){return p.lvl===3&&S.puz[p.id]}).length+'/3</b><span>мастер</span></div></div>';
+'<p class="sub center">15 задач: белые ходят и выигрывают за один ход. Без подсказок и ошибок — три звезды!</p>'+
+'<div class="bn a3"><span class="art">'+ART.star()+ART.star()+'</span><span class="tx"><b>♾️ Бесконечная тренировка</b><small>Новая позиция каждый раз. Решено: '+S.gen.n+' • серия: '+S.gen.streak+' • рекорд: '+S.gen.best+'</small></span><button class="btn go" id="bg">Поехали ➜</button></div>'+
+'<div class="stats" style="max-width:620px;margin:0 auto 6px"><div class="stat n"><b>'+S.puzSolved+'/15</b><span>решено</span></div><div class="stat g"><b>'+puzStars()+'/45</b><span>звёзд</span></div><div class="stat"><b>'+PUZ.filter(function(p){return p.lvl===3&&S.puz[p.id]}).length+'/5</b><span>мастер</span></div></div>';
 LVL.forEach(function(lv,li){var open=S.puzSolved>=lv.need;h+='<div class="lvl">'+lv.n+' <em>'+lv.d+(open?'':' • после '+lv.need+' решённых')+'</em></div><div class="pcards">';
 PUZ.filter(function(p){return p.lvl===li+1}).forEach(function(p){var got=S.puz[p.id]||0,st='';for(var k=0;k<3;k++)st+=ART.star(k<got?0:1);
-h+='<button class="pk'+(got?' ok':'')+(open?'':' lock')+'" data-p="'+p.id+'"><span class="top"><span class="num">'+(got?'✓':p.id)+'</span><b>'+esc(p.t)+'</b></span><small>'+esc(p.goal==='mate'?'Мат в один ход':p.goal==='win'?'Выиграй фигуру':p.goal==='fork'?'Вилка':'Спасись от шаха')+'</small><span class="st">'+st+'</span></button>'});h+='</div>'});
+h+='<button class="pk'+(got?' ok':'')+(open?'':' lock')+'" data-p="'+p.id+'"><span class="top"><span class="num">'+(got?'✓':p.id)+'</span><b>'+esc(p.t)+'</b></span><small>'+esc(p.goal==='mate'?'Мат в один ход':p.goal==='win'?'Выиграй фигуру':p.goal==='fork'?'Двойной удар':'Спасись от шаха')+'</small><span class="st">'+st+'</span></button>'});h+='</div>'});
 h+='<div class="row"><button class="btn go" id="hh2">🏛 Зал славы</button><button class="btn gh" id="hm2">🗺 Карта</button></div></div>';
 $('#app').innerHTML=h;$('#hMain').onclick=goHome;$('#hm').onclick=$('#hm2').onclick=rMap;$('#hh').onclick=$('#hh2').onclick=rHall;
+$('#bg').onclick=function(){SFX.click();startGen(S.genLvl)};
 $$('.pk').forEach(function(b){b.onclick=function(){var p=PUZ.filter(function(x){return x.id===+b.dataset.p})[0],lv=LVL[p.lvl-1];
-if(S.puzSolved<lv.need){SFX.no();toast('Сначала реши '+lv.need+' задачи полегче!');say('Этот уровень ещё закрыт.');return}SFX.open();puzzle(p.id)}});
-T.set(function(){say('Шахматные задачи! Белые ходят и выигрывают за один ход. Выбирай!')},380)}
-function puzzle(id){var p=PUZ.filter(function(x){return x.id===id})[0];Q={p:p,sols:solutions(p),s:fen(p.fen),wrong:0,hint:0,done:0,snap:null};show('puzzle');
-$('#app').innerHTML='<div class="wrap st"><div class="row" style="margin:0 0 10px"><button class="hb home" id="hMain">🏠</button><button class="hb" id="back">🧩</button><span class="tag b">Задача '+p.id+'/10</span><span class="tag">'+LVL[p.lvl-1].n.split(' — ')[0]+'</span><button class="hb" id="home">🗺</button></div>'+
-'<div class="g2"><div><div id="bub"></div><div class="pn"><h4>🎯 Задание</h4><p class="note">'+esc(p.task)+'</p></div><div class="row" style="justify-content:flex-start"><button class="btn go sm" id="hint">💡 Подсказка</button><button class="btn gh sm" id="retry">↻ Заново</button></div>'+
-'<div class="pn"><h4>Как решать</h4><p class="note">Ткни в белую фигурку — загорятся огоньки. Красное кольцо — можно скушать.</p></div></div>'+
+if(S.puzSolved<lv.need){SFX.no();toast('Сначала реши '+lv.need+' задачи полегче!');say('Этот уровень ещё закрыт.');return}SFX.open();G=null;puzzle(p)}});
+T.set(function(){say('Пятнадцать шахматных задач! А если хочешь без конца — жми бесконечную тренировку.'),380)}
+function startGen(lvl){G={lvl:cl(lvl,1,3)};S.genLvl=G.lvl;save();nextGen(true)}
+function nextGen(first){
+var p=genPuzzle(G?G.lvl:S.genLvl);
+puzzle(p);
+if(first)T.set(function(){say('Бесконечная тренировка! Задачи не кончаются. '+p.task)},420)}
+function puzzle(p){Q={p:p,sols:solutions(p),s:fen(p.fen),wrong:0,hint:0,done:0,snap:null};show('puzzle');
+var isG=!!p.gen;
+$('#app').innerHTML='<div class="wrap st"><div class="row" style="margin:0 0 10px"><button class="hb home" id="hMain">🏠</button><button class="hb" id="back">'+(isG?'♾️':'🧩')+'</button>'+
+(isG?'<span class="tag g">♾️ Тренировка • ур. '+p.lvl+'</span><span class="tag">🔥 серия '+S.gen.streak+'</span>'
+:'<span class="tag b">Задача '+p.id+'/15</span><span class="tag">'+LVL[p.lvl-1].n.split(' — ')[0]+'</span>')+
+'<button class="hb" id="home">🗺</button></div>'+
+'<div class="g2"><div><div id="bub"></div><div class="pn"><h4>🎯 '+esc(p.t)+'</h4><p class="note">'+esc(p.task)+'</p></div>'+
+'<div class="row" style="justify-content:flex-start"><button class="btn go sm" id="hint">💡 Подсказка</button><button class="btn gh sm" id="retry">↻ Заново</button>'+
+(isG?'<button class="btn sk sm" id="skip">⏭ Другая</button>':'')+'</div>'+
+(isG?'<div class="pn"><h4>♾️ Уровень тренировки</h4><div class="chips">'+[1,2,3].map(function(l){return '<button class="chip'+(G&&G.lvl===l?' on':'')+'" data-gl="'+l+'">'+l+'</button>'}).join('')+'</div><p class="note" style="margin-top:7px">Решено всего: '+S.gen.n+' • рекорд серии: '+S.gen.best+'</p></div>'
+:'<div class="pn"><h4>Как решать</h4><p class="note">Ткни в белую фигурку — загорятся огоньки. Красное кольцо — можно скушать.</p></div>')+'</div>'+
 '<div class="bcol"><div class="status"><span class="tag g">⚪ Ход белых</span><span class="tag" id="tries">Ошибок: 0</span></div><div id="board"></div></div></div></div>';
-bubble('dragon',p.task);$('#hMain').onclick=goHome;$('#back').onclick=function(){SFX.click();rPuzzles()};$('#home').onclick=rMap;$('#retry').onclick=function(){SFX.click();puzzle(id)};
+bubble('dragon',p.task);
+$('#hMain').onclick=goHome;
+$('#back').onclick=function(){SFX.click();if(isG)rPuzzles();else rPuzzles()};
+$('#home').onclick=rMap;
+$('#retry').onclick=function(){SFX.click();puzzle(p)};
+var sk=$('#skip');if(sk)sk.onclick=function(){SFX.click();nextGen(false)};
+$$('[data-gl]').forEach(function(b){b.onclick=function(){SFX.click();startGen(+b.dataset.gl)}});
 $('#hint').onclick=function(){if(Q.done)return;Q.hint=1;SFX.click();var s=Q.sols[0];if(s){V.hint={from:s.from,to:s.from};paint(Q.s);toast('Фигурка на '+sq(s.from));say(p.hint)}T.set(function(){if(V){V.hint=null;paint(Q.s)}},3200)};
 view('#board',0,function(i){if(Q.done)return;var s=Q.s,mv=legal(s,'w');
 if(V.sel!=null){var m=mv.filter(function(x){return x.from===V.sel}).filter(function(x){return x.to===i})[0];
 if(m){var good=goalOK(s,m,p);Q.snap=snap(s);animMove(s,m,function(){make(s,m);
-if(good){Q.done=1;V.over=1;paint(s);SFX.win();burstEl($('#board'),40);solvePuzzle()}
+if(good){Q.done=1;V.over=1;paint(s);SFX.win();burstEl($('#board'),40);if(p.gen)solveGen();else solvePuzzle()}
 else{unsnap(s,Q.snap);sync(s);V.sel=null;V.targets=[];V.last=null;paint(s);Q.wrong++;$('#tries').textContent='Ошибок: '+Q.wrong;SFX.no();flash(i);
-toast(p.goal==='mate'?'Это не мат — король убегает!':'Не то! Попробуй другой ход!');say('Не получилось! Подумай ещё разок.');
+if(p.gen){S.gen.streak=0;save()}
+toast(p.goal==='mate'?'Это не мат — король убегает!':p.goal==='escape'?'Король всё ещё под шахом!':'Не то! Попробуй другой ход!');say('Не получилось! Подумай ещё разок.');
 if(Q.wrong>=2){var h=Q.sols[0];if(h){V.hint={from:h.from,to:h.from};paint(s);say(p.hint)}}}});return}}
 var pc=s.b[i];if(pc&&col(pc)==='w'){V.sel=i;V.targets=mv.filter(function(x){return x.from===i});SFX.click();paint(s);if(!V.targets.length){toast('Эта фигурка не может ходить!');SFX.no()}return}
 if(V.sel!=null){flash(i);SFX.no()}V.sel=null;V.targets=[];paint(s)});
 sync(Q.s);paint(Q.s)}
+function solveGen(){var p=Q.p,stars=Q.wrong===0&&!Q.hint?3:Q.wrong<=1&&!Q.hint?2:1;
+S.gen.n++;S.gen.streak++;S.gen.best=Math.max(S.gen.best,S.gen.streak);
+S.gen.lvl[cl(p.lvl,1,3)-1]++;save();header();
+var card=document.createElement('div');card.className='res';var st='';for(var k=0;k<3;k++)st+='<span class="e">'+ART.star(1)+'</span>';
+card.innerHTML='<div class="rc">'+ART.crown()+'<h3>Решено! 🔥 '+S.gen.streak+'</h3><div class="rs" id="ps">'+st+'</div><p>'+esc(p.why)+'</p>'+
+'<div class="rbox">♾️ Всего решено: <b>'+S.gen.n+'</b><br><span style="font-size:10.5px">серия '+S.gen.streak+' • рекорд '+S.gen.best+' • тренировка без рейтинга</span></div>'+
+'<div class="row"><button class="btn gr xl" id="pn">Ещё задачу ➜</button><button class="btn gh" id="pl">🧩 К задачам</button></div></div>';
+$('#board').appendChild(card);card.querySelector('.rc svg').classList.add('big');
+var sl=$$('#ps span');for(k=0;k<stars;k++)(function(k){T.set(function(){sl[k].innerHTML=ART.star();sl[k].classList.remove('e');sl[k].classList.add('lit');SFX.star();burstEl(sl[k],12)},320+k*340)})(k);
+T.set(function(){say('Решено! Серия '+S.gen.streak+'. '+p.why)},820);
+$('#pn').onclick=function(){SFX.click();nextGen(false)};$('#pl').onclick=rPuzzles;
+if(S.gen.streak%5===0)storm();checkMedals()}
 function solvePuzzle(){var p=Q.p,first=!S.puz[p.id],stars=Q.wrong===0&&!Q.hint?3:Q.wrong<=1&&!Q.hint?2:1;
 S.puz[p.id]=Math.max(S.puz[p.id]||0,stars);S.puzSolved=Object.keys(S.puz).length;
 var bonus=first?[0,6,10,14][p.lvl]:0;if(bonus){S.rating=cl(S.rating+bonus,100,3000);S.best=Math.max(S.best,S.rating);S.rec.gain=Math.max(S.rec.gain||0,bonus)}
 logPush({t:Date.now(),opp:'puzzle',puz:p.id,lvl:p.lvl,res:'win',delta:bonus,moves:1,rating:S.rating,name:me()});save();header();
 var nx=PUZ.filter(function(x){return x.id>p.id&&S.puzSolved>=LVL[x.lvl-1].need&&!S.puz[x.id]})[0]||PUZ.filter(function(x){return !S.puz[x.id]&&S.puzSolved>=LVL[x.lvl-1].need})[0];
 var card=document.createElement('div');card.className='res';var st='';for(var k=0;k<3;k++)st+='<span class="e">'+ART.star(1)+'</span>';
-card.innerHTML='<div class="rc">'+ART.crown()+'<h3>Задача решена!</h3><div class="rs" id="ps">'+st+'</div><p>'+esc(p.why)+'</p><div class="rbox">🏅 <b>'+S.rating+'</b>'+(bonus?'<span class="dl p">+'+bonus+'</span>':'<span class="dl z">±0</span>')+'<br><span style="font-size:10.5px">Задач: '+S.puzSolved+'/10 • звёзд: '+puzStars()+'/30</span></div>'+
-'<div class="row">'+(nx?'<button class="btn gr" id="pn">Следующая ➜</button>':'<button class="btn gr" id="pn">🧩 К списку</button>')+'<button class="btn go" id="ph">🏛 Зал славы</button><button class="btn gh" id="pl">🧩 Список</button></div></div>';
+card.innerHTML='<div class="rc">'+ART.crown()+'<h3>Задача решена!</h3><div class="rs" id="ps">'+st+'</div><p>'+esc(p.why)+'</p><div class="rbox">🏅 <b>'+S.rating+'</b>'+(bonus?'<span class="dl p">+'+bonus+'</span>':'<span class="dl z">±0</span>')+'<br><span style="font-size:10.5px">Задач: '+S.puzSolved+'/15 • звёзд: '+puzStars()+'/45</span></div>'+
+'<div class="row">'+(nx?'<button class="btn gr" id="pn">Следующая ➜</button>':'<button class="btn gr" id="pn">♾️ Тренировка</button>')+'<button class="btn go" id="ph">🏛 Зал славы</button><button class="btn gh" id="pl">🧩 Список</button></div></div>';
 $('#board').appendChild(card);card.querySelector('.rc svg').classList.add('big');
 var sl=$$('#ps span');for(k=0;k<stars;k++)(function(k){T.set(function(){sl[k].innerHTML=ART.star();sl[k].classList.remove('e');sl[k].classList.add('lit');SFX.star();burstEl(sl[k],12)},340+k*370)})(k);
 T.set(function(){say('Задача решена! '+p.why)},880);
-$('#pn').onclick=function(){SFX.click();if(nx)puzzle(nx.id);else rPuzzles()};$('#ph').onclick=rHall;$('#pl').onclick=rPuzzles;storm();checkMedals()}
+$('#pn').onclick=function(){SFX.click();if(nx){G=null;puzzle(nx)}else startGen(S.genLvl)};$('#ph').onclick=rHall;$('#pl').onclick=rPuzzles;storm();checkMedals()}
 function rSetup(){show('setup');var c=S.cfg,bots='';
 BOT.forEach(function(b,i){bots+='<button class="cc'+(c.lvl===i+1?' on':'')+'" data-l="'+(i+1)+'">'+ART[b.a]()+'<b>'+b.t+' — '+b.n+'</b><small>'+b.d+'<br>Рейтинг: '+b.rt+'</small></button>'});
 $('#app').innerHTML='<div class="wrap center st" style="max-width:860px"><div class="row" style="margin:0 0 6px"><button class="hb home" id="hMain">🏠</button><h2 class="h2">⚔️ Шахматная арена</h2></div>'+
@@ -1088,80 +1285,83 @@ lg+='<div class="lg"><span>'+art+'</span><span>'+esc(x.name||me())+' — '+esc(o
 var sm=S.saved&&S.saved.hist&&S.saved.hist.length,med=medals(),got=med.filter(function(a){return a.ok}).length;
 $('#app').innerHTML='<div class="wrap st"><div class="row" style="margin:0 0 10px"><button class="hb home" id="hMain">🏠</button><button class="hb" id="hm">🗺</button><h2 class="h2">🏛 Зал славы</h2><button class="hb" id="ha">🎁</button></div>'+
 '<div class="hero"><span class="ha">'+ART[rk.a]()+'</span><span><span class="hn">'+esc(me())+'<button class="hb" id="en" style="width:30px;height:30px;min-width:30px;font-size:12px">✏️</button></span><span class="hr">'+rk.n+'</span><span class="bar"><i style="width:'+pct+'%"></i></span><span class="hx">'+(nx?'До «'+nx.n+'» ещё '+(nx.m-S.rating)+' очков':'Высшее звание!')+'</span></span><span class="hs"><b>'+S.rating+'</b><span>рейтинг</span></span></div>'+
-'<div class="stats"><div class="stat g"><b>'+S.best+'</b><span>лучший</span></div><div class="stat"><b>'+totStars()+'/24</b><span>звёзд уроков</span></div><div class="stat"><b>'+lessonsDone()+'/7</b><span>уроков</span></div><div class="stat n"><b>'+S.puzSolved+'/10</b><span>задач</span></div><div class="stat g"><b>'+puzStars()+'/30</b><span>звёзд задач</span></div><div class="stat"><b>'+S.games+'</b><span>партий</span></div><div class="stat n"><b>'+S.wins+'</b><span>побед</span></div><div class="stat"><b>'+S.draws+'</b><span>ничьих</span></div><div class="stat c"><b>'+S.losses+'</b><span>поражений</span></div><div class="stat g"><b>'+S.bstreak+'</b><span>серия</span></div><div class="stat"><b>'+got+'/'+med.length+'</b><span>медалей</span></div><div class="stat"><b>'+(S.diploma?'✅':'—')+'</b><span>диплом</span></div></div>'+
+'<div class="stats"><div class="stat g"><b>'+S.best+'</b><span>лучший</span></div><div class="stat"><b>'+totStars()+'/24</b><span>звёзд уроков</span></div><div class="stat n"><b>'+S.puzSolved+'/15</b><span>задач</span></div><div class="stat g"><b>'+puzStars()+'/45</b><span>звёзд задач</span></div><div class="stat n"><b>'+S.gen.n+'</b><span>♾️ тренировок</span></div><div class="stat g"><b>'+S.gen.best+'</b><span>рекорд серии</span></div><div class="stat"><b>'+S.games+'</b><span>партий</span></div><div class="stat n"><b>'+S.wins+'</b><span>побед</span></div><div class="stat c"><b>'+S.losses+'</b><span>поражений</span></div><div class="stat"><b>'+got+'/'+med.length+'</b><span>медалей</span></div><div class="stat"><b>'+(S.diploma?'✅':'—')+'</b><span>диплом</span></div></div>'+
 (sm?'<div class="row"><button class="btn sk" id="rr">♟ Доиграть партию</button></div>':'')+
 '<div class="cols"><div style="display:flex;flex-direction:column;gap:12px"><div class="hp"><h3>🏆 Таблица героев</h3>'+lb+'</div>'+
-'<div class="hp"><h3>🧩 Задачи</h3>'+LVL.map(function(l,i){var ps=PUZ.filter(function(p){return p.lvl===i+1}),dn=ps.filter(function(p){return S.puz[p.id]}).length,st=ps.reduce(function(a,p){return a+(S.puz[p.id]||0)},0);return '<div class="rec"><span>'+l.n+'</span><b>'+dn+'/'+ps.length+' • ⭐'+st+'</b></div>'}).join('')+'<div class="row" style="margin-top:8px"><button class="btn gr sm" id="pz">🧩 Решать</button></div></div>'+
+'<div class="hp"><h3>🧩 Задачи по уровням</h3>'+LVL.map(function(l,i){var ps=PUZ.filter(function(p){return p.lvl===i+1}),dn=ps.filter(function(p){return S.puz[p.id]}).length,st=ps.reduce(function(a,p){return a+(S.puz[p.id]||0)},0);return '<div class="rec"><span>'+l.n+'</span><b>'+dn+'/'+ps.length+' • ⭐'+st+'</b></div>'}).join('')+
+'<div class="row" style="margin-top:8px"><button class="btn gr sm" id="pz">🧩 Задачи</button></div></div>'+
+'<div class="hp"><h3>♾️ Тренировка</h3>'+[1,2,3].map(function(l){return '<div class="rec"><span>Уровень '+l+'</span><b>'+S.gen.lvl[l-1]+' решено</b></div>'}).join('')+
+'<div class="rec"><span>Текущая серия</span><b>'+S.gen.streak+'</b></div><div class="rec"><span>Рекорд серии</span><b>'+S.gen.best+'</b></div>'+
+'<div class="row" style="margin-top:8px"><button class="btn go sm" id="pg">♾️ Тренироваться</button></div></div>'+
 '<div class="hp"><h3>🏅 Медали</h3><div class="ach">'+ach+'</div></div></div>'+
 '<div style="display:flex;flex-direction:column;gap:12px"><div class="hp"><h3>📜 Летопись</h3><div class="logs">'+lg+'</div></div>'+
 '<div class="hp"><h3>✨ Рекорды</h3><div class="rec"><span>Быстрая победа</span><b>'+(S.rec.fast?S.rec.fast+' ходов':'—')+'</b></div><div class="rec"><span>Лучший прирост</span><b>'+(S.rec.gain?'+'+S.rec.gain:'—')+'</b></div><div class="rec"><span>Задач без ошибок</span><b>'+Object.values(S.puz).filter(function(v){return v===3}).length+'</b></div></div>'+
-'<div class="hp"><h3>💾 Сохранение</h3><div class="save">Имя «'+esc(me())+'», уроки, задачи, рейтинг и медали сохраняются автоматически.<br>'+(S.at?'Последнее: '+dtf(S.at):'')+'</div><div class="row" style="margin-top:8px"><button class="btn gh sm" id="en2">✏️ Имя</button><button class="btn go sm" id="ex">💾 Скачать</button><button class="btn gh sm" id="im">📂 Загрузить</button></div></div></div></div>'+
+'<div class="hp"><h3>💾 Сохранение</h3><div class="save">Имя «'+esc(me())+'», уроки, задачи, тренировка и рейтинг сохраняются автоматически.<br>'+(S.at?'Последнее: '+dtf(S.at):'')+'</div><div class="row" style="margin-top:8px"><button class="btn gh sm" id="en2">✏️ Имя</button><button class="btn go sm" id="ex">💾 Скачать</button><button class="btn gh sm" id="im">📂 Загрузить</button></div></div></div></div>'+
 '<div class="row"><button class="btn ca" id="hp2">⚔️ Играть партию</button><button class="btn gh" id="hm2">🗺 Карта</button></div></div>';
-$('#hMain').onclick=goHome;$('#hm').onclick=$('#hm2').onclick=rMap;$('#ha').onclick=album;$('#en').onclick=$('#en2').onclick=nameModal;$('#pz').onclick=rPuzzles;$('#hp2').onclick=rSetup;
+$('#hMain').onclick=goHome;$('#hm').onclick=$('#hm2').onclick=rMap;$('#ha').onclick=album;$('#en').onclick=$('#en2').onclick=nameModal;
+$('#pz').onclick=rPuzzles;$('#pg').onclick=function(){SFX.click();startGen(S.genLvl)};$('#hp2').onclick=rSetup;
 var rr=$('#rr');if(rr)rr.onclick=resume;
 $('#ex').onclick=function(){SFX.click();save();deliver('chess-kingdom-'+(S.name||'player')+'.json','application/json',JSON.stringify(S,null,2))};
 $('#im').onclick=function(){SFX.click();if(AND)AND.pickFile();else $('#file').click()};
-T.set(function(){say('Зал славы! '+me()+', рейтинг '+S.rating+', звание '+rk.n+'. Задач решено '+S.puzSolved+' из десяти!')},380)}
+T.set(function(){say('Зал славы! '+me()+', рейтинг '+S.rating+'. Задач решено '+S.puzSolved+' из пятнадцати, а тренировок '+S.gen.n+'!')},380)}
 window.__ckImport=function(b){try{var d=JSON.parse(unb64(b));S=Object.assign(clone(),d);fix();S.music=0;save();header();rHall();SFX.medal();toast('Прогресс загружен!');say('Прогресс загружен!')}catch(e){SFX.no();toast('Не удалось прочитать файл')}};
 $('#file').onchange=function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();
 r.onload=function(){try{window.__ckImport(b64(String(r.result)))}catch(x){SFX.no();toast('Ошибка файла')}e.target.value=''};r.readAsText(f)};
 function album(){SFX.click();var it='';LES.forEach(function(l,i){var g=S.stick.indexOf(i)>=0;it+='<div class="ali'+(g?' yes':' no')+'">'+(i===7?ART.castle():ART[l.c]())+'<b>'+(g?esc(l.st):'Скоро откроется')+'</b></div>'});
-it+='<div class="ali'+(S.wins>0?' yes':' no')+'">'+ART.crown()+'<b>'+(S.wins>0?'Чемпион арены':'Победи бота')+'</b></div><div class="ali'+(S.puzSolved>=10?' yes':' no')+'">'+ART.star()+'<b>'+(S.puzSolved>=10?'Мастер задач':'Реши 10 задач')+'</b></div>';
+it+='<div class="ali'+(S.wins>0?' yes':' no')+'">'+ART.crown()+'<b>'+(S.wins>0?'Чемпион арены':'Победи бота')+'</b></div><div class="ali'+(S.puzSolved>=15?' yes':' no')+'">'+ART.star()+'<b>'+(S.puzSolved>=15?'Мастер задач':'Реши 15 задач')+'</b></div>';
 modal('<button class="hb x">✖</button><h3>🎁 Наклейки '+esc(me())+'</h3><p class="ms">Уроки, арена и задачи — собирай награды!</p><div class="alg">'+it+'</div>')}
 var SAMPLE='Привет! Я твой рассказчик. Смотри: зелёные огоньки показывают, куда можно пойти. Попробуй — и всё получится!';
 function voiceCard(p){var on=S.vid===p.id;return '<button class="vc'+(on?' on':'')+'" data-v="'+p.id+'"><span class="va" style="background:'+(p.a==='star'?'#FFF1C9':CH[p.a][1])+'">'+(p.a==='star'?ART.star():ART[p.a]())+'</span><span class="vi"><b>'+p.n+(on?' ✓':'')+'</b><small>'+p.t+'</small><span class="vd" data-dev="'+p.id+'">🎧 '+esc(vLabel(p))+'</span></span><span class="vp" data-play="'+p.id+'">▶</span></button>'}
 function refreshVoiceCards(){$$('#modal .vc').forEach(function(c){var p=VP.filter(function(x){return x.id===c.dataset.v})[0],on=S.vid===p.id;c.classList.toggle('on',on);c.querySelector('b').textContent=p.n+(on?' ✓':'');var d=c.querySelector('[data-dev]');if(d)d.textContent='🎧 '+vLabel(p)})}
 function renderDiag(){var box=$('#diagBox');if(!box)return;
- var bk=backend(),noRu=AND&&TTS.known&&!TTS.ru;
- box.className='diag'+(noRu&&S.vmode!=='synth'?' bad':'');
- var eng=TTS.engines.map(function(e){return '<option value="'+esc(e.name)+'"'+(e.name===TTS.engine?' selected':'')+'>'+esc(e.label||e.name)+'</option>'}).join('');
- box.innerHTML='<b>🩺 Диагностика голоса</b><p>'+
- (AND?('Движок: <b>'+esc(TTS.engine||'не найден')+'</b> • русский: <b>'+(TTS.ru?'есть ✅':'нет ❌')+'</b> • голосов: '+TTS.voices+' • состояние: '+esc(TTS.err||'—')):'Браузерный режим: голосов '+RV.length)+
- '<br>Сейчас говорит: <b>'+(bk==='synth'?'встроенный синтез (офлайн)':bk==='native'?'системный TTS':'голос браузера')+'</b>'+
- (noRu?'<br>На этом устройстве нет русского системного голоса. Встроенный синтез работает без интернета и без Google — он уже включён.':'')+'</p>'+
- '<div class="row"><button class="btn go sm" id="dTest">▶ Проверить голос</button>'+
- (AND?'<button class="btn gh sm" id="dSet">⚙️ Настройки TTS</button><button class="btn gh sm" id="dIns">⬇️ Установить голоса</button>':'')+
- (AND&&TTS.engines.length>1?'<select class="vsel" id="dEng" style="max-width:220px">'+eng+'</select>':'')+'</div>';
- $('#dTest').onclick=function(){audio();SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
- var st=$('#dSet');if(st)st.onclick=function(){SFX.click();AND.installTts()};
- var ins=$('#dIns');if(ins)ins.onclick=function(){SFX.click();AND.installTts()};
- var en=$('#dEng');if(en)en.onchange=function(e){SFX.click();AND.setEngine(e.target.value);toast('Пробую движок: '+e.target.value);setTimeout(loadVoices,1500)}}
+var bk=backend(),noRu=AND&&TTS.known&&!TTS.ru;
+box.className='diag'+(noRu&&S.vmode!=='synth'?' bad':'');
+var eng=TTS.engines.map(function(e){return '<option value="'+esc(e.name)+'"'+(e.name===TTS.engine?' selected':'')+'>'+esc(e.label||e.name)+'</option>'}).join('');
+box.innerHTML='<b>🩺 Диагностика голоса</b><p>'+
+(AND?('Движок: <b>'+esc(TTS.engine||'не найден')+'</b> • русский: <b>'+(TTS.ru?'есть ✅':'нет ❌')+'</b> • голосов: '+TTS.voices):'Браузерный режим: голосов '+RV.length)+
+'<br>Сейчас говорит: <b>'+(bk==='synth'?'встроенный синтез (офлайн)':bk==='native'?'системный TTS':'голос браузера')+'</b></p>'+
+'<div class="row"><button class="btn go sm" id="dTest">▶ Проверить голос</button>'+
+(AND?'<button class="btn gh sm" id="dSet">⚙️ Настройки TTS</button>':'')+
+(AND&&TTS.engines.length>1?'<select class="vsel" id="dEng" style="max-width:220px">'+eng+'</select>':'')+'</div>';
+$('#dTest').onclick=function(){audio();SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
+var st=$('#dSet');if(st)st.onclick=function(){SFX.click();AND.installTts()};
+var en=$('#dEng');if(en)en.onchange=function(e){SFX.click();AND.setEngine(e.target.value);setTimeout(loadVoices,1500)}}
 function voiceModal(){audio();loadVoices();SFX.click();
- var opts=function(p){return ['<option value="auto">Авто — лучший голос</option>'].concat(RV.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.vox.map[p.id]===v.name?' selected':'')+'>'+esc(v.name.slice(0,40))+'</option>'})).join('')};
- modal('<button class="hb x">✖</button><h3>🎙 Голоса рассказчиков</h3><p class="ms">Шесть характеров. Если системного русского голоса нет (например, на Huawei без Google), работает встроенный офлайн-синтез.</p>'+
- '<div id="diagBox"></div>'+
- '<div class="sect">👧 Женские</div><div class="vg">'+VP.filter(function(p){return p.s==='f'}).map(voiceCard).join('')+'</div><div class="sect">👦 Мужские</div><div class="vg">'+VP.filter(function(p){return p.s==='m'}).map(voiceCard).join('')+'</div>'+
- '<div class="sect">🎚 Студия речи</div><div class="vox"><div class="vh"><b>Рассказывает: <span id="vwho">'+persona().n+'</span></b><button class="btn go sm" id="vplay">▶ Послушать</button><button class="btn gh sm" id="vreset">↺ Сброс</button></div><div class="vgc">'+
- '<div class="vsw">Встроенный голос (офлайн)<button id="tsyn" aria-pressed="'+(S.vmode==='synth')+'"></button></div>'+
- '<div class="vsw">Живая интонация<button id="tlive" aria-pressed="'+!!S.vox.live+'"></button></div>'+
- '<div class="vsw">Эмоции<button id="temo" aria-pressed="'+!!S.vox.emo+'"></button></div>'+
- '<div class="vsw">Дыхание и паузы<button id="tbreath" aria-pressed="'+!!S.vox.breath+'"></button></div>'+
- '<div class="vsw">Медленный темп 🐢<button id="tslow" aria-pressed="'+!!S.slow+'"></button></div>'+
- '<div class="vf"><label>Живость <b id="lexpr">'+S.vox.expr+'%</b></label><input type="range" id="rexpr" min="0" max="100" value="'+S.vox.expr+'"></div>'+
- '<div class="vf"><label>Темп <b id="lrate">'+S.vox.rate+'%</b></label><input type="range" id="rrate" min="70" max="130" value="'+S.vox.rate+'"></div>'+
- '<div class="vf"><label>Паузы <b id="lpause">'+S.vox.pause+'%</b></label><input type="range" id="rpause" min="0" max="180" value="'+S.vox.pause+'"></div>'+
- '<div class="vf"><label>Тембр <b id="ltimbre">'+S.vox.timbre+'</b></label><input type="range" id="rtimbre" min="-12" max="12" value="'+S.vox.timbre+'"></div>'+
- '<div class="vf"><label>Громкость <b id="lvol">'+S.vox.vol+'%</b></label><input type="range" id="rvol" min="40" max="100" value="'+S.vox.vol+'"></div>'+
- '<div class="vf"><label>Системный голос</label><select class="vsel" id="vdev">'+opts(persona())+'</select></div></div><div class="vstat" id="vnote"></div></div>');
- renderDiag();
- var who=function(){var p=persona();$('#vwho').textContent=p.n;var d=$('#vdev');if(d){d.innerHTML=opts(p);d.value=S.vox.map[p.id]||'auto'}};
- var deb=null,prev=function(){if(!S.voice)return;clearTimeout(deb);deb=setTimeout(function(){say(SAMPLE,null,persona())},280)};
- $$('#modal .vc').forEach(function(c){c.onclick=function(e){var pl=e.target.closest('.vp'),p=VP.filter(function(x){return x.id===(pl?pl.dataset.play:c.dataset.v)})[0];
- if(!S.voice){toast('Голос выключен — включи 🗣 сверху!');return}SFX.click();if(!pl){S.vid=p.id;save();header();refreshVoiceCards();who()}say(p.x,null,p)}});
- var br=function(id,k,lab,f){var el=$(id);el.oninput=function(){S.vox[k]=+el.value;$(lab).textContent=f(+el.value);save();prev()}};
- br('#rexpr','expr','#lexpr',function(v){return v+'%'});br('#rrate','rate','#lrate',function(v){return v+'%'});br('#rpause','pause','#lpause',function(v){return v+'%'});br('#rtimbre','timbre','#ltimbre',function(v){return v});br('#rvol','vol','#lvol',function(v){return v+'%'});
- var bs=function(id,fn){var b=$(id);b.onclick=function(){fn();b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');save();header();SFX.click();renderDiag();refreshVoiceCards();prev()}};
- bs('#tsyn',function(){S.vmode=S.vmode==='synth'?'auto':'synth';S.fallbackTold=1});
- bs('#tlive',function(){S.vox.live=S.vox.live?0:1});bs('#temo',function(){S.vox.emo=S.vox.emo?0:1});bs('#tbreath',function(){S.vox.breath=S.vox.breath?0:1});bs('#tslow',function(){S.slow=S.slow?0:1});
- $('#vdev').onchange=function(e){S.vox.map[persona().id]=e.target.value;save();refreshVoiceCards();header();SFX.click();prev()};
- $('#vplay').onclick=function(){SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
- $('#vreset').onclick=function(){S.vox=Object.assign({},VOXDEF,{map:{}});S.slow=0;save();closeM();voiceModal();SFX.open()};
- who();vNote()}
+var opts=function(p){return ['<option value="auto">Авто — лучший голос</option>'].concat(RV.map(function(v){return '<option value="'+esc(v.name)+'"'+(S.vox.map[p.id]===v.name?' selected':'')+'>'+esc(v.name.slice(0,40))+'</option>'})).join('')};
+modal('<button class="hb x">✖</button><h3>🎙 Голоса рассказчиков</h3><p class="ms">Шесть характеров. Если системного русского голоса нет, работает встроенный офлайн-синтез.</p>'+
+'<div id="diagBox"></div>'+
+'<div class="sect">👧 Женские</div><div class="vg">'+VP.filter(function(p){return p.s==='f'}).map(voiceCard).join('')+'</div><div class="sect">👦 Мужские</div><div class="vg">'+VP.filter(function(p){return p.s==='m'}).map(voiceCard).join('')+'</div>'+
+'<div class="sect">🎚 Студия речи</div><div class="vox"><div class="vh"><b>Рассказывает: <span id="vwho">'+persona().n+'</span></b><button class="btn go sm" id="vplay">▶ Послушать</button><button class="btn gh sm" id="vreset">↺ Сброс</button></div><div class="vgc">'+
+'<div class="vsw">Встроенный голос (офлайн)<button id="tsyn" aria-pressed="'+(S.vmode==='synth')+'"></button></div>'+
+'<div class="vsw">Живая интонация<button id="tlive" aria-pressed="'+!!S.vox.live+'"></button></div>'+
+'<div class="vsw">Эмоции<button id="temo" aria-pressed="'+!!S.vox.emo+'"></button></div>'+
+'<div class="vsw">Дыхание и паузы<button id="tbreath" aria-pressed="'+!!S.vox.breath+'"></button></div>'+
+'<div class="vsw">Медленный темп 🐢<button id="tslow" aria-pressed="'+!!S.slow+'"></button></div>'+
+'<div class="vf"><label>Живость <b id="lexpr">'+S.vox.expr+'%</b></label><input type="range" id="rexpr" min="0" max="100" value="'+S.vox.expr+'"></div>'+
+'<div class="vf"><label>Темп <b id="lrate">'+S.vox.rate+'%</b></label><input type="range" id="rrate" min="70" max="130" value="'+S.vox.rate+'"></div>'+
+'<div class="vf"><label>Паузы <b id="lpause">'+S.vox.pause+'%</b></label><input type="range" id="rpause" min="0" max="180" value="'+S.vox.pause+'"></div>'+
+'<div class="vf"><label>Тембр <b id="ltimbre">'+S.vox.timbre+'</b></label><input type="range" id="rtimbre" min="-12" max="12" value="'+S.vox.timbre+'"></div>'+
+'<div class="vf"><label>Громкость <b id="lvol">'+S.vox.vol+'%</b></label><input type="range" id="rvol" min="40" max="100" value="'+S.vox.vol+'"></div>'+
+'<div class="vf"><label>Системный голос</label><select class="vsel" id="vdev">'+opts(persona())+'</select></div></div><div class="vstat" id="vnote"></div></div>');
+renderDiag();
+var who=function(){var p=persona();$('#vwho').textContent=p.n;var d=$('#vdev');if(d){d.innerHTML=opts(p);d.value=S.vox.map[p.id]||'auto'}};
+var deb=null,prev=function(){if(!S.voice)return;clearTimeout(deb);deb=setTimeout(function(){say(SAMPLE,null,persona())},280)};
+$$('#modal .vc').forEach(function(c){c.onclick=function(e){var pl=e.target.closest('.vp'),p=VP.filter(function(x){return x.id===(pl?pl.dataset.play:c.dataset.v)})[0];
+if(!S.voice){toast('Голос выключен — включи 🗣 сверху!');return}SFX.click();if(!pl){S.vid=p.id;save();header();refreshVoiceCards();who()}say(p.x,null,p)}});
+var br=function(id,k,lab,f){var el=$(id);el.oninput=function(){S.vox[k]=+el.value;$(lab).textContent=f(+el.value);save();prev()}};
+br('#rexpr','expr','#lexpr',function(v){return v+'%'});br('#rrate','rate','#lrate',function(v){return v+'%'});br('#rpause','pause','#lpause',function(v){return v+'%'});br('#rtimbre','timbre','#ltimbre',function(v){return v});br('#rvol','vol','#lvol',function(v){return v+'%'});
+var bs=function(id,fn){var b=$(id);b.onclick=function(){fn();b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');save();header();SFX.click();renderDiag();refreshVoiceCards();prev()}};
+bs('#tsyn',function(){S.vmode=S.vmode==='synth'?'auto':'synth';S.fallbackTold=1});
+bs('#tlive',function(){S.vox.live=S.vox.live?0:1});bs('#temo',function(){S.vox.emo=S.vox.emo?0:1});bs('#tbreath',function(){S.vox.breath=S.vox.breath?0:1});bs('#tslow',function(){S.slow=S.slow?0:1});
+$('#vdev').onchange=function(e){S.vox.map[persona().id]=e.target.value;save();refreshVoiceCards();header();SFX.click();prev()};
+$('#vplay').onclick=function(){SFX.click();if(!S.voice){toast('Включи голос 🗣 сверху!');return}say(SAMPLE,null,persona())};
+$('#vreset').onclick=function(){S.vox=Object.assign({},VOXDEF,{map:{}});S.slow=0;save();closeM();voiceModal();SFX.open()};
+who();vNote()}
 function vNote(){var n=$('#vnote');if(!n)return;
- n.innerHTML='<span class="'+(RV.length?'n':'w')+'">Системных голосов: '+RV.length+'</span>'+
- '<span class="'+(backend()==='synth'?'w':'n')+'">Активен: '+(backend()==='synth'?'встроенный':backend()==='native'?'системный':'браузерный')+'</span>'+
- '<span class="n">Интонация: '+(S.vox.live?'вкл':'выкл')+'</span>';
- var w=$('#vwho');if(w)w.textContent=persona().n}
+n.innerHTML='<span class="'+(RV.length?'n':'w')+'">Системных голосов: '+RV.length+'</span>'+
+'<span class="'+(backend()==='synth'?'w':'n')+'">Активен: '+(backend()==='synth'?'встроенный':backend()==='native'?'системный':'браузерный')+'</span>'+
+'<span class="n">Интонация: '+(S.vox.live?'вкл':'выкл')+'</span>';
+var w=$('#vwho');if(w)w.textContent=persona().n}
 var MSG={sfx:['Эффекты включены!','Эффекты выключены'],voice:['Голос включён!','Голос выключен'],music:['Музыка включена!','Музыка выключена']};
 function toggle(k){audio();S[k]=S[k]?0:1;applyAudio();save();header();toast(MSG[k][S[k]?0:1]);if(S[k]){if(k==='sfx')SFX.open();else if(k==='voice')say('Голос включён! Я снова с тобой.');else SFX.click()}}
 $('#aS').onclick=function(){toggle('sfx')};$('#aV').onclick=function(){toggle('voice')};$('#aM').onclick=function(){toggle('music')};
@@ -1183,7 +1383,8 @@ var rz=null;addEventListener('resize',function(){fxSize();clearTimeout(rz);rz=se
 window.__ckBack=function(){if($('#modal').innerHTML){closeM();return true}
 if(screen==='start')return false;
 if(screen==='match'){if(M)M.auto=0;persist();rMap();return true}
-if(['lesson','reward','diploma','puzzle','puzzles','hall','setup'].indexOf(screen)>=0){rMap();return true}
+if(screen==='puzzle'){rPuzzles();return true}
+if(['lesson','reward','diploma','puzzles','hall','setup'].indexOf(screen)>=0){rMap();return true}
 return false};
 window.__ckPause=function(){hush();if(AC)try{AC.suspend()}catch(e){};if(M&&screen==='match'&&!M.over)persist();else save()};
 window.__ckResume=function(){if(AC)try{AC.resume()}catch(e){};loadVoices();header()};
