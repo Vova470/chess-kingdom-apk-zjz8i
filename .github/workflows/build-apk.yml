@@ -15,6 +15,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Guard — game asset must not be a stub
+        run: |
+          set -euo pipefail
+          F=app/src/main/assets/index.html
+          test -f "$F" || { echo "::error::нет $F"; exit 1; }
+          SZ=$(wc -c < "$F")
+          echo "index.html: $SZ байт"
+          if [ "$SZ" -lt 40000 ]; then echo "::error::index.html слишком мал ($SZ) — это заглушка"; exit 1; fi
+          grep -q "rStart()" "$F" || { echo "::error::в index.html нет кода игры"; exit 1; }
       - name: Android SDK 35
         run: |
           set -euo pipefail
@@ -50,11 +59,17 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
-            chmod +x ./gradlew
-            ./gradlew assembleDebug --no-daemon --stacktrace
+            chmod +x ./gradlew; ./gradlew assembleDebug --no-daemon --stacktrace
           else
             gradle assembleDebug --no-daemon --stacktrace
           fi
+      - name: Verify APK contains real game
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -p "$APK" assets/index.html | wc -c
+          SZ=$(unzip -p "$APK" assets/index.html | wc -c)
+          if [ "$SZ" -lt 40000 ]; then echo "::error::в APK пустая игра"; exit 1; fi
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,8 +79,6 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk out/chess-kingdom.apk
           TAG="apk-${GITHUB_RUN_NUMBER}"
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/chess-kingdom.apk"
-          gh release create "$TAG" out/chess-kingdom.apk \
-            --title "Chess Kingdom APK #${GITHUB_RUN_NUMBER}" \
-            --notes "Прямая ссылка: ${URL}" --latest \
+          gh release create "$TAG" out/chess-kingdom.apk --title "Chess Kingdom APK #${GITHUB_RUN_NUMBER}" --notes "Прямая ссылка: ${URL}" --latest \
           || gh release upload "$TAG" out/chess-kingdom.apk --clobber
           echo "## APK ${URL}" >> "$GITHUB_STEP_SUMMARY"
