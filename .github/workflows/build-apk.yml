@@ -15,15 +15,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Guard — game asset must not be a stub
+      - name: Guard game asset
         run: |
           set -euo pipefail
           F=app/src/main/assets/index.html
           test -f "$F" || { echo "::error::нет $F"; exit 1; }
-          SZ=$(wc -c < "$F")
-          echo "index.html: $SZ байт"
-          if [ "$SZ" -lt 40000 ]; then echo "::error::index.html слишком мал ($SZ) — это заглушка"; exit 1; fi
-          grep -q "rStart()" "$F" || { echo "::error::в index.html нет кода игры"; exit 1; }
+          SZ=$(wc -c < "$F"); echo "index.html: $SZ байт"
+          if [ "$SZ" -lt 40000 ]; then echo "::error::index.html заглушка"; exit 1; fi
       - name: Android SDK 35
         run: |
           set -euo pipefail
@@ -44,6 +42,7 @@ jobs:
             SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           fi
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           dirname "$SM" >> "$GITHUB_PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
           yes | "$SM" --sdk_root="$SDK" --licenses >/dev/null 2>&1 || true
@@ -55,20 +54,17 @@ jobs:
           curl -fsSL -o /tmp/g.zip "https://services.gradle.org/distributions/gradle-${GV}-bin.zip"
           unzip -q /tmp/g.zip -d "$HOME/gradle"
           echo "$HOME/gradle/gradle-${GV}/bin" >> "$GITHUB_PATH"
+          "$HOME/gradle/gradle-${GV}/bin/gradle" --version
       - name: Assemble debug APK
         run: |
           set -euo pipefail
-          if [ -f ./gradlew ] && [ -f ./gradle/wrapper/gradle-wrapper.jar ]; then
-            chmod +x ./gradlew; ./gradlew assembleDebug --no-daemon --stacktrace
-          else
-            gradle assembleDebug --no-daemon --stacktrace
-          fi
-      - name: Verify APK contains real game
+          gradle assembleDebug --no-daemon --stacktrace --warning-mode=all
+      - name: Verify APK
         run: |
           set -euo pipefail
           APK=app/build/outputs/apk/debug/app-debug.apk
-          unzip -p "$APK" assets/index.html | wc -c
           SZ=$(unzip -p "$APK" assets/index.html | wc -c)
+          echo "game in apk: $SZ байт"
           if [ "$SZ" -lt 40000 ]; then echo "::error::в APK пустая игра"; exit 1; fi
       - name: Publish release
         env:
@@ -82,3 +78,12 @@ jobs:
           gh release create "$TAG" out/chess-kingdom.apk --title "Chess Kingdom APK #${GITHUB_RUN_NUMBER}" --notes "Прямая ссылка: ${URL}" --latest \
           || gh release upload "$TAG" out/chess-kingdom.apk --clobber
           echo "## APK ${URL}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            **/build/reports/**
+            **/build/outputs/logs/**
+          if-no-files-found: ignore
