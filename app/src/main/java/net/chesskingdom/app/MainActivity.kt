@@ -14,12 +14,14 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
 import android.util.Base64
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -41,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private val ui = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("chess_kingdom", MODE_PRIVATE) }
+    private val START = "https://appassets.androidplatform.net/assets/index.html"
 
     private var tts: TextToSpeech? = null
     private var ready = false
@@ -55,6 +58,7 @@ class MainActivity : AppCompatActivity() {
     private var backAt = 0L
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pending: ByteArray? = null
+    private var loadedOk = false
 
     private val openDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == Activity.RESULT_OK) r.data?.data?.let { u ->
@@ -85,7 +89,7 @@ class MainActivity : AppCompatActivity() {
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.isLongClickable = false
         web.setOnLongClickListener { true }
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
+        WebView.setWebContentsDebuggingEnabled(true)
         with(web.settings) {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -113,11 +117,27 @@ class MainActivity : AppCompatActivity() {
                 loader.shouldInterceptRequest(r.url)
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean =
                 r.url.host != "appassets.androidplatform.net"
+            override fun onPageFinished(v: WebView, url: String?) {
+                ui.postDelayed({
+                    if (!loadedOk) v.evaluateJavascript("(document.getElementById('app')||{}).innerHTML ? 1 : 0") { res ->
+                        if (res != "1") showFatal("Игра не запустилась: файл assets/index.html пуст или повреждён.")
+                    }
+                }, 2500)
+            }
+            override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
+                if (req.isForMainFrame) showFatal("WebView: " + err.description + " (код " + err.errorCode + ")")
+            }
             override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
                 (v.parent as? ViewGroup)?.removeView(v); v.destroy(); recreate(); return true
             }
         }
         web.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+                Log.d("ChessKingdom", m.message() + " @" + m.lineNumber())
+                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR)
+                    Log.e("ChessKingdom", "JS ERROR: " + m.message())
+                return true
+            }
             override fun onShowFileChooser(v: WebView?, cb: ValueCallback<Array<Uri>>?, p: FileChooserParams?): Boolean {
                 fileCb?.onReceiveValue(null); fileCb = cb
                 return runCatching { openDoc.launch(pickIntent()) }.isSuccess
@@ -125,7 +145,15 @@ class MainActivity : AppCompatActivity() {
         }
         web.addJavascriptInterface(Bridge(), "Android")
         setContentView(web)
-        web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+
+        val assetOk = runCatching {
+            assets.open("index.html").use { it.available() }
+        }.getOrDefault(0)
+        if (assetOk < 40000) {
+            showFatal("В APK лежит пустой index.html (" + assetOk + " байт). Нужна пересборка с полным файлом игры.")
+        } else {
+            web.loadUrl(START)
+        }
 
         startTts(prefs.getString("tts_engine", null))
 
@@ -138,6 +166,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    private fun showFatal(msg: String) {
+        val html = "<html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+            "<body style='font-family:sans-serif;background:#FFF4DE;color:#43286B;padding:24px;text-align:center'>" +
+            "<h2 style='color:#E23A6F'>Не удалось запустить игру</h2>" +
+            "<p style='font-size:15px;line-height:1.6'>" + msg + "</p>" +
+            "<p style='font-size:13px;color:#7A6AA0'>Соберите APK заново агентом «Починка белого экрана» — он положит полный файл игры и проверит его.</p>" +
+            "</body></html>"
+        web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
     }
 
     private fun pickIntent() = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -154,13 +192,8 @@ class MainActivity : AppCompatActivity() {
         tts = null
         val listener = TextToSpeech.OnInitListener { status -> onTtsInit(status, preferred) }
         tts = runCatching {
-            if (preferred != null) TextToSpeech(this, listener, preferred)
-            else TextToSpeech(this, listener)
-        }.getOrElse {
-            lastErr = "no_engine"
-            js("window.__ckTtsStatus && window.__ckTtsStatus()")
-            null
-        }
+            if (preferred != null) TextToSpeech(this, listener, preferred) else TextToSpeech(this, listener)
+        }.getOrElse { lastErr = "no_engine"; js("window.__ckTtsStatus && window.__ckTtsStatus()"); null }
     }
 
     private fun onTtsInit(status: Int, requested: String?) {
@@ -168,24 +201,17 @@ class MainActivity : AppCompatActivity() {
         engineList = runCatching { t.engines ?: emptyList() }.getOrDefault(emptyList())
         engineName = requested ?: runCatching { t.defaultEngine ?: "" }.getOrDefault("")
         if (engineName.isNotEmpty()) tried.add(engineName)
-
         if (status == TextToSpeech.SUCCESS) {
             val avail = runCatching { t.isLanguageAvailable(ru) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
             ruOk = avail >= TextToSpeech.LANG_AVAILABLE
             if (ruOk) {
                 runCatching { t.language = ru }
-                ready = true; lastErr = "ok"
-                attachProgress(t)
+                ready = true; lastErr = "ok"; attachProgress(t)
                 prefs.edit().putString("tts_engine", engineName).apply()
-                js("window.__ckTtsStatus && window.__ckTtsStatus()")
-                return
+                js("window.__ckTtsStatus && window.__ckTtsStatus()"); return
             }
             lastErr = if (avail == TextToSpeech.LANG_MISSING_DATA) "ru_missing_data" else "ru_not_supported"
-            if (!tryNextEngine()) {
-                ready = true
-                attachProgress(t)
-                js("window.__ckTtsStatus && window.__ckTtsStatus()")
-            }
+            if (!tryNextEngine()) { ready = true; attachProgress(t); js("window.__ckTtsStatus && window.__ckTtsStatus()") }
             return
         }
         lastErr = "engine_init_error"
@@ -203,13 +229,12 @@ class MainActivity : AppCompatActivity() {
         runCatching {
             t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
-                override fun onDone(id: String?) = finish(id, true, "done")
-                @Deprecated("legacy") override fun onError(id: String?) = finish(id, false, "error")
-                override fun onError(id: String?, code: Int) = finish(id, false, "code_$code")
-                private fun finish(id: String?, ok: Boolean, why: String) {
+                override fun onDone(id: String?) = fin(id, true, "done")
+                @Deprecated("legacy") override fun onError(id: String?) = fin(id, false, "error")
+                override fun onError(id: String?, code: Int) = fin(id, false, "code_$code")
+                private fun fin(id: String?, ok: Boolean, why: String) {
                     val n = id?.removePrefix("ck-")?.toIntOrNull() ?: return
-                    js(if (ok) "window.__ckTtsDone && window.__ckTtsDone($n)"
-                       else "window.__ckTtsFail && window.__ckTtsFail($n,'$why')")
+                    js(if (ok) "window.__ckTtsDone && window.__ckTtsDone($n)" else "window.__ckTtsFail && window.__ckTtsFail($n,'$why')")
                 }
             })
         }
@@ -220,6 +245,7 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() { runCatching { tts?.stop(); tts?.shutdown() }; web.removeJavascriptInterface("Android"); web.destroy(); super.onDestroy() }
 
     inner class Bridge {
+        @JavascriptInterface fun bootOk() { loadedOk = true }
 
         @JavascriptInterface fun ttsStatus(): String {
             val eng = JSONArray()
@@ -228,16 +254,12 @@ class MainActivity : AppCompatActivity() {
             return JSONObject().apply {
                 put("ready", ready); put("ru", ruOk); put("engine", engineName)
                 put("engines", eng); put("voices", vc); put("err", lastErr)
-                put("sdk", android.os.Build.VERSION.SDK_INT)
-                put("manufacturer", android.os.Build.MANUFACTURER)
+                put("sdk", android.os.Build.VERSION.SDK_INT); put("manufacturer", android.os.Build.MANUFACTURER)
             }.toString()
         }
 
         @JavascriptInterface fun ttsRu(): Boolean = ready && ruOk
-
-        @JavascriptInterface fun setEngine(pkg: String) {
-            ui.post { tried.clear(); tried.add(pkg); startTts(pkg) }
-        }
+        @JavascriptInterface fun setEngine(pkg: String) { ui.post { tried.clear(); tried.add(pkg); startTts(pkg) } }
 
         @JavascriptInterface fun voices(): String {
             if (!ready) return "[]"
@@ -258,18 +280,15 @@ class MainActivity : AppCompatActivity() {
             ui.post {
                 val res = runCatching {
                     if (!ruOk) {
-                        val a = t.isLanguageAvailable(ru)
-                        if (a < TextToSpeech.LANG_AVAILABLE) {
+                        if (t.isLanguageAvailable(ru) < TextToSpeech.LANG_AVAILABLE) {
                             js("window.__ckTtsFail && window.__ckTtsFail($id,'no_russian')"); return@post
                         }
                         t.language = ru; ruOk = true
                     }
                     if (voiceName.isNotEmpty() && voiceName != lastVoice) {
-                        runCatching { t.voices?.firstOrNull { it.name == voiceName } }?.getOrNull()
-                            ?.let { t.voice = it; lastVoice = voiceName }
+                        runCatching { t.voices?.firstOrNull { it.name == voiceName } }?.getOrNull()?.let { t.voice = it; lastVoice = voiceName }
                     }
-                    t.setSpeechRate(rate.coerceIn(0.4f, 2f))
-                    t.setPitch(pitch.coerceIn(0.4f, 2f))
+                    t.setSpeechRate(rate.coerceIn(0.4f, 2f)); t.setPitch(pitch.coerceIn(0.4f, 2f))
                     val b = Bundle().apply {
                         putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "ck-$id")
                         putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol.coerceIn(0f, 1f))
@@ -303,10 +322,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun storeSave(j: String) {
             runCatching { prefs.edit().putString("save", j).apply(); File(filesDir, "progress.json").writeText(j) }
         }
-
         @JavascriptInterface fun storeLoad(): String =
             runCatching { File(filesDir, "progress.json").readText() }.getOrNull() ?: prefs.getString("save", "") ?: ""
-
         @JavascriptInterface fun pickFile() { ui.post { runCatching { openDoc.launch(pickIntent()) } } }
 
         @JavascriptInterface fun saveFile(name: String, mime: String, b64: String) {
