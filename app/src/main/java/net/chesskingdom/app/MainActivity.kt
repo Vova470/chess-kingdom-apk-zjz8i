@@ -2,7 +2,6 @@ package net.chesskingdom.app
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -16,23 +15,22 @@ import android.speech.tts.Voice
 import android.util.Base64
 import android.util.Log
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
-import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
-import androidx.webkit.WebViewClientCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -42,117 +40,142 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var web: WebView
     private val ui = Handler(Looper.getMainLooper())
-    private val prefs by lazy { getSharedPreferences("chess_kingdom", MODE_PRIVATE) }
-    private val START = "https://appassets.androidplatform.net/assets/index.html"
+    private val ru = Locale("ru", "RU")
 
     private var tts: TextToSpeech? = null
     private var ready = false
     private var ruOk = false
     private var engineName = ""
-    private var engineList: List<TextToSpeech.EngineInfo> = emptyList()
-    private var tried = LinkedHashSet<String>()
-    private var lastErr = "init"
     private var lastVoice = ""
-    private val ru = Locale("ru", "RU")
+    private var lastErr = "init"
+    private val tried = LinkedHashSet<String>()
 
     private var backAt = 0L
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pending: ByteArray? = null
-    private var loadedOk = false
+    private var booted = false
 
-    private val openDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == Activity.RESULT_OK) r.data?.data?.let { u ->
-            runCatching {
-                contentResolver.openInputStream(u)?.use { it.readBytes() }?.let {
-                    js("window.__ckImport && window.__ckImport('" + Base64.encodeToString(it, Base64.NO_WRAP) + "')")
+    private val prefs by lazy { getSharedPreferences("chess_kingdom", MODE_PRIVATE) }
+
+    private val openDoc =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            if (r.resultCode == Activity.RESULT_OK) {
+                val u: Uri? = r.data?.data
+                if (u != null) {
+                    try {
+                        val stream = contentResolver.openInputStream(u)
+                        if (stream != null) {
+                            val data = stream.readBytes()
+                            stream.close()
+                            val b = Base64.encodeToString(data, Base64.NO_WRAP)
+                            js("window.__ckImport && window.__ckImport('$b')")
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ChessKingdom", "import", e)
+                    }
                 }
             }
+            fileCb?.onReceiveValue(null)
+            fileCb = null
         }
-        fileCb?.onReceiveValue(null); fileCb = null
-    }
 
-    private val createDoc = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        val d = pending
-        if (r.resultCode == Activity.RESULT_OK && d != null) r.data?.data?.let { u ->
-            runCatching { contentResolver.openOutputStream(u)?.use { it.write(d) } }
-                .onSuccess { toast("Файл сохранён") }.onFailure { toast("Не удалось сохранить") }
+    private val createDoc =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+            val d = pending
+            if (r.resultCode == Activity.RESULT_OK && d != null) {
+                val u: Uri? = r.data?.data
+                if (u != null) {
+                    try {
+                        val out = contentResolver.openOutputStream(u)
+                        if (out != null) { out.write(d); out.close(); toast("Файл сохранён") }
+                    } catch (e: Exception) { toast("Не удалось сохранить") }
+                }
+            }
+            pending = null
         }
-        pending = null
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
         web = WebView(this)
         web.setBackgroundColor(Color.parseColor("#FFF4DE"))
         web.overScrollMode = View.OVER_SCROLL_NEVER
         web.isLongClickable = false
         web.setOnLongClickListener { true }
-        WebView.setWebContentsDebuggingEnabled(true)
-        with(web.settings) {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            allowFileAccess = false
-            allowContentAccess = false
-            javaScriptCanOpenWindowsAutomatically = false
-            setSupportZoom(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            useWideViewPort = true
-            loadWithOverviewMode = true
-            textZoom = 100
-            cacheMode = WebSettings.LOAD_DEFAULT
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            userAgentString = userAgentString + " ChessKingdom/" + BuildConfig.VERSION_NAME
-        }
+
+        val s: WebSettings = web.settings
+        s.javaScriptEnabled = true
+        s.domStorageEnabled = true
+        s.databaseEnabled = true
+        s.mediaPlaybackRequiresUserGesture = false
+        s.allowFileAccess = false
+        s.allowContentAccess = false
+        s.javaScriptCanOpenWindowsAutomatically = false
+        s.setSupportZoom(false)
+        s.builtInZoomControls = false
+        s.displayZoomControls = false
+        s.useWideViewPort = true
+        s.loadWithOverviewMode = true
+        s.textZoom = 100
+        s.cacheMode = WebSettings.LOAD_DEFAULT
+        s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        s.userAgentString = s.userAgentString + " ChessKingdom/" + BuildConfig.VERSION_NAME
+
         val loader = WebViewAssetLoader.Builder()
             .setDomain("appassets.androidplatform.net")
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
-        web.webViewClient = object : WebViewClientCompat() {
-            override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(r.url)
-            override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean =
-                r.url.host != "appassets.androidplatform.net"
-            override fun onPageFinished(v: WebView, url: String?) {
+
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                return loader.shouldInterceptRequest(request.url)
+            }
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                return request.url.host != "appassets.androidplatform.net"
+            }
+            override fun onPageFinished(view: WebView, url: String?) {
                 ui.postDelayed({
-                    if (!loadedOk) v.evaluateJavascript("(document.getElementById('app')||{}).innerHTML ? 1 : 0") { res ->
-                        if (res != "1") showFatal("Игра не запустилась: файл assets/index.html пуст или повреждён.")
+                    if (!booted) {
+                        view.evaluateJavascript("(document.getElementById('app')||{}).innerHTML ? 1 : 0") { res ->
+                            if (res != "1") showFatal("Игра не запустилась: файл assets/index.html пуст или повреждён.")
+                        }
                     }
                 }, 2500)
             }
-            override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
-                if (req.isForMainFrame) showFatal("WebView: " + err.description + " (код " + err.errorCode + ")")
-            }
-            override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
-                (v.parent as? ViewGroup)?.removeView(v); v.destroy(); recreate(); return true
-            }
         }
+
         web.webChromeClient = object : WebChromeClient() {
-            override fun onConsoleMessage(m: android.webkit.ConsoleMessage): Boolean {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                 Log.d("ChessKingdom", m.message() + " @" + m.lineNumber())
-                if (m.messageLevel() == android.webkit.ConsoleMessage.MessageLevel.ERROR)
-                    Log.e("ChessKingdom", "JS ERROR: " + m.message())
                 return true
             }
-            override fun onShowFileChooser(v: WebView?, cb: ValueCallback<Array<Uri>>?, p: FileChooserParams?): Boolean {
-                fileCb?.onReceiveValue(null); fileCb = cb
-                return runCatching { openDoc.launch(pickIntent()) }.isSuccess
+            override fun onShowFileChooser(
+                view: WebView?,
+                cb: ValueCallback<Array<Uri>>?,
+                params: FileChooserParams?
+            ): Boolean {
+                fileCb?.onReceiveValue(null)
+                fileCb = cb
+                return try { openDoc.launch(pickIntent()); true } catch (e: Exception) { false }
             }
         }
+
         web.addJavascriptInterface(Bridge(), "Android")
         setContentView(web)
 
-        val assetOk = runCatching {
-            assets.open("index.html").use { it.available() }
-        }.getOrDefault(0)
-        if (assetOk < 40000) {
-            showFatal("В APK лежит пустой index.html (" + assetOk + " байт). Нужна пересборка с полным файлом игры.")
+        var assetSize = 0
+        try {
+            val st = assets.open("index.html")
+            assetSize = st.available()
+            st.close()
+        } catch (e: Exception) { assetSize = 0 }
+
+        if (assetSize < 40000) {
+            showFatal("В APK пустой index.html (" + assetSize + " байт). Нужна пересборка с полным файлом игры.")
         } else {
-            web.loadUrl(START)
+            web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         }
 
         startTts(prefs.getString("tts_engine", null))
@@ -162,148 +185,231 @@ class MainActivity : AppCompatActivity() {
                 web.evaluateJavascript("(window.__ckBack && window.__ckBack()) === true") { h ->
                     if (h == "true") return@evaluateJavascript
                     val now = System.currentTimeMillis()
-                    if (now - backAt < 2200) finish() else { backAt = now; toast("Нажми «Назад» ещё раз, чтобы выйти") }
+                    if (now - backAt < 2200) finish()
+                    else { backAt = now; toast("Нажми «Назад» ещё раз, чтобы выйти") }
                 }
             }
         })
     }
 
     private fun showFatal(msg: String) {
-        val html = "<html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        val html = "<html><meta charset='utf-8'>" +
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>" +
             "<body style='font-family:sans-serif;background:#FFF4DE;color:#43286B;padding:24px;text-align:center'>" +
             "<h2 style='color:#E23A6F'>Не удалось запустить игру</h2>" +
-            "<p style='font-size:15px;line-height:1.6'>" + msg + "</p>" +
-            "<p style='font-size:13px;color:#7A6AA0'>Соберите APK заново агентом «Починка белого экрана» — он положит полный файл игры и проверит его.</p>" +
-            "</body></html>"
+            "<p style='font-size:15px;line-height:1.6'>" + msg + "</p></body></html>"
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
     }
 
-    private fun pickIntent() = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-        addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
-        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
+    private fun pickIntent(): Intent {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+        i.addCategory(Intent.CATEGORY_OPENABLE)
+        i.type = "*/*"
+        i.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "*/*"))
+        return i
     }
 
-    private fun js(c: String) = ui.post { if (!isFinishing) web.evaluateJavascript(c, null) }
-    private fun toast(m: String) = ui.post { Toast.makeText(this, m, Toast.LENGTH_SHORT).show() }
+    private fun js(code: String) {
+        ui.post { if (!isFinishing) web.evaluateJavascript(code, null) }
+    }
+
+    private fun toast(m: String) {
+        ui.post { Toast.makeText(this, m, Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun fail(id: Int, why: String) {
+        js("window.__ckTtsFail && window.__ckTtsFail($id,'$why')")
+    }
+
+    private fun engines(): List<TextToSpeech.EngineInfo> {
+        return try { tts?.engines ?: emptyList() } catch (e: Exception) { emptyList() }
+    }
+
+    private fun allVoices(): List<Voice> {
+        return try {
+            val set = tts?.voices
+            if (set == null) emptyList() else set.toList()
+        } catch (e: Exception) { emptyList() }
+    }
 
     private fun startTts(preferred: String?) {
-        ready = false; ruOk = false; lastVoice = ""
-        runCatching { tts?.stop(); tts?.shutdown() }
+        ready = false
+        ruOk = false
+        lastVoice = ""
+        try { tts?.stop(); tts?.shutdown() } catch (e: Exception) {}
         tts = null
         val listener = TextToSpeech.OnInitListener { status -> onTtsInit(status, preferred) }
-        tts = runCatching {
-            if (preferred != null) TextToSpeech(this, listener, preferred) else TextToSpeech(this, listener)
-        }.getOrElse { lastErr = "no_engine"; js("window.__ckTtsStatus && window.__ckTtsStatus()"); null }
+        tts = try {
+            if (preferred != null) TextToSpeech(this, listener, preferred)
+            else TextToSpeech(this, listener)
+        } catch (e: Exception) {
+            lastErr = "no_engine"
+            js("window.__ckTtsStatus && window.__ckTtsStatus()")
+            null
+        }
     }
 
     private fun onTtsInit(status: Int, requested: String?) {
         val t = tts ?: return
-        engineList = runCatching { t.engines ?: emptyList() }.getOrDefault(emptyList())
-        engineName = requested ?: runCatching { t.defaultEngine ?: "" }.getOrDefault("")
+        engineName = requested ?: (try { t.defaultEngine ?: "" } catch (e: Exception) { "" })
         if (engineName.isNotEmpty()) tried.add(engineName)
+
         if (status == TextToSpeech.SUCCESS) {
-            val avail = runCatching { t.isLanguageAvailable(ru) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
+            val avail = try { t.isLanguageAvailable(ru) } catch (e: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
             ruOk = avail >= TextToSpeech.LANG_AVAILABLE
             if (ruOk) {
-                runCatching { t.language = ru }
-                ready = true; lastErr = "ok"; attachProgress(t)
+                try { t.language = ru } catch (e: Exception) {}
+                ready = true
+                lastErr = "ok"
+                attach(t)
                 prefs.edit().putString("tts_engine", engineName).apply()
-                js("window.__ckTtsStatus && window.__ckTtsStatus()"); return
+                js("window.__ckTtsStatus && window.__ckTtsStatus()")
+                return
             }
             lastErr = if (avail == TextToSpeech.LANG_MISSING_DATA) "ru_missing_data" else "ru_not_supported"
-            if (!tryNextEngine()) { ready = true; attachProgress(t); js("window.__ckTtsStatus && window.__ckTtsStatus()") }
+            if (!nextEngine()) {
+                ready = true
+                attach(t)
+                js("window.__ckTtsStatus && window.__ckTtsStatus()")
+            }
             return
         }
         lastErr = "engine_init_error"
-        if (!tryNextEngine()) js("window.__ckTtsStatus && window.__ckTtsStatus()")
+        if (!nextEngine()) js("window.__ckTtsStatus && window.__ckTtsStatus()")
     }
 
-    private fun tryNextEngine(): Boolean {
+    private fun nextEngine(): Boolean {
         val saved = prefs.getString("tts_engine", null)
-        val order = engineList.map { it.name }.sortedBy { if (it == saved) 0 else 1 }
-        val next = order.firstOrNull { it !in tried }
-        return if (next != null) { ui.post { startTts(next) }; true } else false
+        val names = engines().map { it.name }.sortedBy { if (it == saved) 0 else 1 }
+        val next = names.firstOrNull { !tried.contains(it) }
+        if (next == null) return false
+        ui.post { startTts(next) }
+        return true
     }
 
-    private fun attachProgress(t: TextToSpeech) {
-        runCatching {
+    private fun attach(t: TextToSpeech) {
+        try {
             t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(id: String?) {}
-                override fun onDone(id: String?) = fin(id, true, "done")
-                @Deprecated("legacy") override fun onError(id: String?) = fin(id, false, "error")
-                override fun onError(id: String?, code: Int) = fin(id, false, "code_$code")
-                private fun fin(id: String?, ok: Boolean, why: String) {
-                    val n = id?.removePrefix("ck-")?.toIntOrNull() ?: return
-                    js(if (ok) "window.__ckTtsDone && window.__ckTtsDone($n)" else "window.__ckTtsFail && window.__ckTtsFail($n,'$why')")
-                }
+                override fun onStart(utteranceId: String?) {}
+                override fun onDone(utteranceId: String?) { done(utteranceId, true) }
+                override fun onError(utteranceId: String?) { done(utteranceId, false) }
+                override fun onError(utteranceId: String?, errorCode: Int) { done(utteranceId, false) }
             })
-        }
+        } catch (e: Exception) {}
     }
 
-    override fun onPause() { super.onPause(); js("window.__ckPause && window.__ckPause()"); runCatching { tts?.stop() }; web.onPause() }
-    override fun onResume() { super.onResume(); web.onResume(); js("window.__ckResume && window.__ckResume()") }
-    override fun onDestroy() { runCatching { tts?.stop(); tts?.shutdown() }; web.removeJavascriptInterface("Android"); web.destroy(); super.onDestroy() }
+    private fun done(uid: String?, ok: Boolean) {
+        if (uid == null || !uid.startsWith("ck-")) return
+        val n = uid.substring(3).toIntOrNull() ?: return
+        if (ok) js("window.__ckTtsDone && window.__ckTtsDone($n)") else fail(n, "engine")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        js("window.__ckPause && window.__ckPause()")
+        try { tts?.stop() } catch (e: Exception) {}
+        web.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        web.onResume()
+        js("window.__ckResume && window.__ckResume()")
+    }
+
+    override fun onDestroy() {
+        try { tts?.stop(); tts?.shutdown() } catch (e: Exception) {}
+        web.removeJavascriptInterface("Android")
+        web.destroy()
+        super.onDestroy()
+    }
 
     inner class Bridge {
-        @JavascriptInterface fun bootOk() { loadedOk = true }
 
-        @JavascriptInterface fun ttsStatus(): String {
-            val eng = JSONArray()
-            engineList.forEach { eng.put(JSONObject().apply { put("name", it.name); put("label", it.label ?: it.name) }) }
-            val vc = runCatching { tts?.voices?.size ?: 0 }.getOrDefault(0)
-            return JSONObject().apply {
-                put("ready", ready); put("ru", ruOk); put("engine", engineName)
-                put("engines", eng); put("voices", vc); put("err", lastErr)
-                put("sdk", android.os.Build.VERSION.SDK_INT); put("manufacturer", android.os.Build.MANUFACTURER)
-            }.toString()
-        }
+        @JavascriptInterface
+        fun bootOk() { booted = true }
 
-        @JavascriptInterface fun ttsRu(): Boolean = ready && ruOk
-        @JavascriptInterface fun setEngine(pkg: String) { ui.post { tried.clear(); tried.add(pkg); startTts(pkg) } }
-
-        @JavascriptInterface fun voices(): String {
-            if (!ready) return "[]"
-            val a = JSONArray()
-            val set: Set<Voice> = runCatching { tts?.voices ?: emptySet<Voice>() }.getOrDefault(emptySet())
-            set.filter { it.locale?.language == "ru" }.sortedByDescending { it.quality }.forEach {
-                a.put(JSONObject().apply {
-                    put("name", it.name); put("lang", it.locale?.toLanguageTag() ?: "ru-RU")
-                    put("quality", it.quality); put("local", !it.isNetworkConnectionRequired)
-                })
+        @JavascriptInterface
+        fun ttsStatus(): String {
+            val arr = JSONArray()
+            for (e in engines()) {
+                val o = JSONObject()
+                o.put("name", e.name)
+                o.put("label", e.label ?: e.name)
+                arr.put(o)
             }
-            return a.toString()
+            val o = JSONObject()
+            o.put("ready", ready)
+            o.put("ru", ruOk)
+            o.put("engine", engineName)
+            o.put("engines", arr)
+            o.put("voices", allVoices().size)
+            o.put("err", lastErr)
+            o.put("sdk", android.os.Build.VERSION.SDK_INT)
+            o.put("manufacturer", android.os.Build.MANUFACTURER)
+            return o.toString()
         }
 
-        @JavascriptInterface fun speak(id: Int, text: String, rate: Float, pitch: Float, vol: Float, voiceName: String) {
+        @JavascriptInterface
+        fun ttsRu(): Boolean { return ready && ruOk }
+
+        @JavascriptInterface
+        fun setEngine(pkg: String) {
+            ui.post { tried.clear(); tried.add(pkg); startTts(pkg) }
+        }
+
+        @JavascriptInterface
+        fun voices(): String {
+            val arr = JSONArray()
+            if (!ready) return arr.toString()
+            val ruVoices = allVoices().filter { it.locale != null && it.locale.language == "ru" }
+                .sortedByDescending { it.quality }
+            for (v in ruVoices) {
+                val o = JSONObject()
+                o.put("name", v.name)
+                o.put("lang", v.locale.toLanguageTag())
+                o.put("quality", v.quality)
+                o.put("local", !v.isNetworkConnectionRequired)
+                arr.put(o)
+            }
+            return arr.toString()
+        }
+
+        @JavascriptInterface
+        fun speak(id: Int, text: String, rate: Float, pitch: Float, vol: Float, voiceName: String) {
             val t = tts
-            if (!ready || t == null) { js("window.__ckTtsFail && window.__ckTtsFail($id,'not_ready')"); return }
+            if (!ready || t == null) { fail(id, "not_ready"); return }
             ui.post {
-                val res = runCatching {
+                var ok = false
+                try {
                     if (!ruOk) {
-                        if (t.isLanguageAvailable(ru) < TextToSpeech.LANG_AVAILABLE) {
-                            js("window.__ckTtsFail && window.__ckTtsFail($id,'no_russian')"); return@post
+                        val a = t.isLanguageAvailable(ru)
+                        if (a >= TextToSpeech.LANG_AVAILABLE) { t.language = ru; ruOk = true }
+                    }
+                    if (ruOk) {
+                        if (voiceName.isNotEmpty() && voiceName != lastVoice) {
+                            val v = allVoices().firstOrNull { it.name == voiceName }
+                            if (v != null) { t.voice = v; lastVoice = voiceName }
                         }
-                        t.language = ru; ruOk = true
+                        t.setSpeechRate(rate.coerceIn(0.4f, 2f))
+                        t.setPitch(pitch.coerceIn(0.4f, 2f))
+                        val b = Bundle()
+                        b.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "ck-" + id)
+                        b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol.coerceIn(0f, 1f))
+                        ok = t.speak(text, TextToSpeech.QUEUE_FLUSH, b, "ck-" + id) == TextToSpeech.SUCCESS
                     }
-                    if (voiceName.isNotEmpty() && voiceName != lastVoice) {
-                        runCatching { t.voices?.firstOrNull { it.name == voiceName } }?.getOrNull()?.let { t.voice = it; lastVoice = voiceName }
-                    }
-                    t.setSpeechRate(rate.coerceIn(0.4f, 2f)); t.setPitch(pitch.coerceIn(0.4f, 2f))
-                    val b = Bundle().apply {
-                        putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "ck-$id")
-                        putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol.coerceIn(0f, 1f))
-                    }
-                    t.speak(text, TextToSpeech.QUEUE_FLUSH, b, "ck-$id")
-                }.getOrElse { TextToSpeech.ERROR }
-                if (res != TextToSpeech.SUCCESS) js("window.__ckTtsFail && window.__ckTtsFail($id,'speak_error')")
+                } catch (e: Exception) { ok = false }
+                if (!ok) fail(id, "speak_error")
             }
         }
 
-        @JavascriptInterface fun stop() { ui.post { runCatching { tts?.stop() } } }
+        @JavascriptInterface
+        fun stop() { ui.post { try { tts?.stop() } catch (e: Exception) {} } }
 
-        @JavascriptInterface fun installTts() {
+        @JavascriptInterface
+        fun installTts() {
             ui.post {
-                val intents = listOf(
+                val list = listOf(
                     Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
                     Intent("com.android.settings.TTS_SETTINGS"),
                     Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
@@ -311,45 +417,70 @@ class MainActivity : AppCompatActivity() {
                     Intent(Intent.ACTION_VIEW, Uri.parse("appmarket://search?q=TTS")),
                     Intent(Intent.ACTION_VIEW, Uri.parse("market://search?q=text to speech"))
                 )
-                for (i in intents) {
-                    try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return@post }
-                    catch (_: ActivityNotFoundException) {} catch (_: SecurityException) {}
+                for (i in list) {
+                    try {
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(i)
+                        return@post
+                    } catch (e: Exception) {}
                 }
                 toast("Настройки → Спец. возможности → Синтез речи")
             }
         }
 
-        @JavascriptInterface fun storeSave(j: String) {
-            runCatching { prefs.edit().putString("save", j).apply(); File(filesDir, "progress.json").writeText(j) }
+        @JavascriptInterface
+        fun storeSave(j: String) {
+            try {
+                prefs.edit().putString("save", j).apply()
+                File(filesDir, "progress.json").writeText(j)
+            } catch (e: Exception) {}
         }
-        @JavascriptInterface fun storeLoad(): String =
-            runCatching { File(filesDir, "progress.json").readText() }.getOrNull() ?: prefs.getString("save", "") ?: ""
-        @JavascriptInterface fun pickFile() { ui.post { runCatching { openDoc.launch(pickIntent()) } } }
 
-        @JavascriptInterface fun saveFile(name: String, mime: String, b64: String) {
+        @JavascriptInterface
+        fun storeLoad(): String {
+            try {
+                val f = File(filesDir, "progress.json")
+                if (f.exists()) return f.readText()
+            } catch (e: Exception) {}
+            return prefs.getString("save", "") ?: ""
+        }
+
+        @JavascriptInterface
+        fun pickFile() { ui.post { try { openDoc.launch(pickIntent()) } catch (e: Exception) {} } }
+
+        @JavascriptInterface
+        fun saveFile(name: String, mime: String, b64: String) {
             ui.post {
-                runCatching {
+                try {
                     pending = Base64.decode(b64, Base64.NO_WRAP)
-                    createDoc.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE); type = mime; putExtra(Intent.EXTRA_TITLE, name)
-                    })
-                }.onFailure { toast("Не удалось открыть сохранение") }
+                    val i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    i.addCategory(Intent.CATEGORY_OPENABLE)
+                    i.type = mime
+                    i.putExtra(Intent.EXTRA_TITLE, name)
+                    createDoc.launch(i)
+                } catch (e: Exception) { toast("Не удалось открыть сохранение") }
             }
         }
 
-        @JavascriptInterface fun shareFile(name: String, mime: String, b64: String) {
+        @JavascriptInterface
+        fun shareFile(name: String, mime: String, b64: String) {
             ui.post {
-                runCatching {
-                    val f = File(File(cacheDir, "share").apply { mkdirs() }, name)
+                try {
+                    val dir = File(cacheDir, "share")
+                    dir.mkdirs()
+                    val f = File(dir, name)
                     f.writeBytes(Base64.decode(b64, Base64.NO_WRAP))
-                    val u = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", f)
-                    startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                        type = mime; putExtra(Intent.EXTRA_STREAM, u); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }, "Сохранить или отправить"))
-                }.onFailure { toast("Не удалось поделиться") }
+                    val u = FileProvider.getUriForFile(this@MainActivity, packageName + ".files", f)
+                    val send = Intent(Intent.ACTION_SEND)
+                    send.type = mime
+                    send.putExtra(Intent.EXTRA_STREAM, u)
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    startActivity(Intent.createChooser(send, "Сохранить или отправить"))
+                } catch (e: Exception) { toast("Не удалось поделиться") }
             }
         }
 
-        @JavascriptInterface fun toast(m: String) = this@MainActivity.toast(m)
+        @JavascriptInterface
+        fun toast(m: String) { this@MainActivity.toast(m) }
     }
 }
