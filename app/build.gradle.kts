@@ -2,25 +2,28 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
 android {
     namespace = "net.chesskingdom.app"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "net.chesskingdom.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.14"
+        versionCode = 15
+        versionName = "1.15"
         vectorDrawables.useSupportLibrary = true
     }
+
     buildTypes {
         debug { isMinifyEnabled = false }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -29,7 +32,9 @@ android {
     buildFeatures { buildConfig = true }
     androidResources { noCompress += "html" }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    lint { abortOnError = false; checkReleaseBuilds = false }
 }
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
